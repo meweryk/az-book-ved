@@ -215,7 +215,36 @@ function getMonthByDayOffset(dayOffset, isSacred) {
 // ========== КАЛЕНДАРНА МАТЕМАТИКА ==========
 // Номер доби від 1970-01-01 без урахування годинника і переходів на літній час
 function dayNumber(y, m, d) {
-    return Math.floor(Date.UTC(y, m, d) / 86400000);
+    const dt = new Date(0);
+    dt.setUTCFullYear(y, m, d);   // Date.UTC трактує роки 0–99 як 1900–1999
+    return Math.floor(dt.getTime() / 86400000);
+}
+
+// Юліанський календар (старий стиль): номер доби від 1970-01-01, як dayNumber.
+// 16 юліанських років = 5844 доби = 16 слов'янських лѣт, тож новоліття
+// за старим стилем завжди припадає на 10, 9, 8 або 7 вересня.
+function julianDayNumber(y, m, d) {
+    const a = Math.floor((13 - m) / 12);           // m — 0..11
+    const yy = y + 4800 - a, mm = m + 1 + 12 * a - 3;
+    return d + Math.floor((153 * mm + 2) / 5) + 365 * yy + Math.floor(yy / 4) - 32083 - 2440588;
+}
+function gregorianFromDayNumber(dn) {
+    const dt = new Date(dn * 86400000);
+    return { y: dt.getUTCFullYear(), m: dt.getUTCMonth(), d: dt.getUTCDate() };
+}
+function daysInMonth(y, m, julian) {
+    if (m !== 1) return [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m];
+    const leap = julian ? y % 4 === 0 : (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+    return leap ? 29 : 28;
+}
+// new Date(y, ...) трактує роки 0–99 як 1900–1999, тому рік задаємо окремо
+function makeLocalDate(y, m, d, h, min) {
+    const dt = new Date(2000, 0, 1, h, min, 0, 0);
+    dt.setFullYear(y, m, d);
+    return dt;
+}
+function fmtYMD(y, m, d) {
+    return `${String(d).padStart(2, '0')}.${String(m + 1).padStart(2, '0')}.${y}`;
 }
 
 // Лѣто в 16-літньому крузі (1..16). 7521 — 1-е лѣто (Путь), 7536 — 16-е, священне (369 днів)
@@ -444,7 +473,14 @@ function showConverterResult() {
     const hour = parseInt(document.getElementById('kolyadaConvHour').value);
     const minute = parseInt(document.getElementById('kolyadaConvMinute').value);
     
-    const inputDate = new Date(year, month, day, hour, minute, 0);
+    const styleEl = document.getElementById('kolyadaConvStyle');
+    const julian = styleEl && styleEl.value === 'jul';
+    const valid = [year, month, day, hour, minute].every(Number.isFinite) &&
+        day >= 1 && day <= daysInMonth(year, month, julian) &&
+        hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59;
+    // Дата старого стилю переводиться в григоріанську через номер доби
+    const g = valid ? (julian ? gregorianFromDayNumber(julianDayNumber(year, month, day)) : { y: year, m: month, d: day }) : null;
+    const inputDate = g ? makeLocalDate(g.y, g.m, g.d, hour, minute) : new Date(NaN);
     if (isNaN(inputDate.getTime())) {
         const resultText = document.getElementById('kolyadaConvResultText');
         if (resultText) resultText.innerHTML = t('kolyada.badDate');
@@ -477,7 +513,7 @@ function showConverterResult() {
     }
     
     const resultHtml = `
-        <div style="font-size:0.9rem; margin-bottom:0.4rem;">📅 ${inputDate.toLocaleDateString(i18n.locale)} ${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}</div>
+        <div style="font-size:0.9rem; margin-bottom:0.4rem;">📅 ${julian ? `${fmtYMD(year, month, day)} ${t('kolyada.style.julShort')} = ` : ''}${fmtYMD(g.y, g.m, g.d)} ${t('kolyada.style.gregShort')}, ${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}</div>
         <div style="border-top:1px solid #c4a35a; margin:0.4rem 0;"></div>
         <div><strong>${t('kolyada.year')}:</strong> ${s.year} (${s.yearName})</div>
         <div><strong>${t('kolyada.month')}:</strong> ${s.month} — ${s.monthDescription}</div>
@@ -512,6 +548,8 @@ function setCurrentToConverter() {
     if (dayEl) dayEl.value = now.getDate();
     if (hourEl) hourEl.value = now.getHours();
     if (minuteEl) minuteEl.value = now.getMinutes();
+    const styleEl = document.getElementById('kolyadaConvStyle');
+    if (styleEl) styleEl.value = 'greg';
     showConverterResult();
 }
 
