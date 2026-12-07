@@ -222,7 +222,8 @@
     const swatch = `<span class="kc-swatch" style="background:${esc(s.elementHex)}"></span>`;
     info.innerHTML =
       card(t('kolyada.year'), `${s.year} · ${esc(s.yearName)}`, '',
-        `<div class="kc-text"><b>${esc(t('kolyada.krug'))}:</b> ${esc(t('kolyada.krugText', { n: s.krugLeto, c: s.krugCircle, l: s.letoInCircle }))}</div>` +
+        `<div class="kc-text"><b>${esc(t('kolyada.krug'))}:</b> ${s.krugYearName ? `«${esc(s.krugYearName)}» · ` : ''}${esc(t('kolyada.krugText', { n: s.krugLeto, c: s.krugCircle, l: s.letoInCircle }))}</div>` +
+        (s.krugYearDesc ? `<div class="kc-text"><em>${esc(s.krugYearDesc)}</em></div>` : '') +
         `<div class="kc-text">${swatch}${esc(s.elementName)} (${esc(s.elementColor)}) — ${esc(s.elementMeaning)}</div>`) +
       card(t('kolyada.day'), `${s.day} ${esc(s.month)} · ${esc(s.weekday)}`,
         `${s.monthDescription}. ${s.weekdayDescription}`) +

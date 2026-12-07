@@ -121,6 +121,12 @@ function zoneDate(date) {
 function krugLetoText(s) {
     return t('kolyada.krugText', { n: s.krugLeto, c: s.krugCircle, l: s.letoInCircle });
 }
+// Назва і короткий опис лѣта Кола Життя (HTML)
+function krugLetoHtml(s) {
+    const name = s.krugYearName ? `<strong>«${s.krugYearName}»</strong> · ` : '';
+    const desc = s.krugYearDesc ? `<span class="kolyada-krug-desc"><em>${s.krugYearDesc}</em></span>` : '';
+    return `${name}${krugLetoText(s)}${desc}`;
+}
 
 // Зміна поясу прямо з годинника на головній: зберігаємо разом з рештою налаштувань
 function setUtcOffset(value) {
@@ -408,11 +414,14 @@ function toSlavic(date) {
     
     // Лѣто в Круге Жизни (144 лѣта = 9 кругов по 16): 7521 — 1-е лѣто нынешнего Круга
     const krugLeto = (((slavicYear - YEAR_REF) % 144) + 144) % 144 + 1;
+    const krugYear = (KOLYADA_DATA.krug_years && KOLYADA_DATA.krug_years.years[krugLeto - 1]) || null;
 
     return {
         year: slavicYear,
         krugLeto: krugLeto,
         krugCircle: Math.ceil(krugLeto / 16),
+        krugYearName: krugYear ? T(krugYear.name) : '',
+        krugYearDesc: krugYear ? T(krugYear.description) : '',
         letoInCircle: letoOf(slavicYear),
         month: monthName,
         monthDescription: monthDescription,
@@ -496,7 +505,7 @@ function updateUI() {
         sHourName: s.hourName,
         hourDesc: s.hourDescription,
         yearName: `✧ ${s.yearName} ✧`,
-        krugLeto: krugLetoText(s),
+        krugLeto: krugLetoHtml(s),
         elementInfo: `${t('kolyada.element')}: <span class="kolyada-swatch" style="background:${s.elementHex}"></span>${s.elementName} (${s.elementColor}) — ${s.elementMeaning}`
     };
     
@@ -576,6 +585,7 @@ function showConverterResult() {
         <div style="font-size:0.9rem; margin-bottom:0.4rem;">📅 ${julian ? `${fmtYMD(year, month, day)} ${t('kolyada.style.julShort')} = ` : ''}${fmtYMD(g.y, g.m, g.d)} ${t('kolyada.style.gregShort')}, ${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')} (${utcLabel()})</div>
         <div style="border-top:1px solid #c4a35a; margin:0.4rem 0;"></div>
         <div><strong>${t('kolyada.year')}:</strong> ${s.year} (${s.yearName})</div>
+        <div class="kolyada-conv-krug"><strong>${t('kolyada.krug')}:</strong> ${krugLetoHtml(s)}</div>
         <div><strong>${t('kolyada.month')}:</strong> ${s.month} — ${s.monthDescription}</div>
         <div><strong>${t('kolyada.day')}:</strong> ${s.day}</div>
         <div><strong>${t('kolyada.weekday')}:</strong> ${s.weekday} — ${s.weekdayDescription}</div>
@@ -584,7 +594,6 @@ function showConverterResult() {
         ${chertogHtml}
         ${hallHtml}
         <div style="border-top:1px solid #c4a35a; margin:0.4rem 0;"></div>
-        <div><strong>${t('kolyada.krug')}:</strong> ${krugLetoText(s)}</div>
         <div><strong>${t('kolyada.element')}:</strong> <span class="kolyada-swatch" style="background:${s.elementHex}"></span>${s.elementName} (${s.elementColor}) — ${s.elementMeaning}</div>
         <div style="width:100%; height:16px; background:${s.elementHex}; border-radius:8px; margin-top:0.4rem;"></div>
     `;
