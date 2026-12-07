@@ -90,7 +90,7 @@
 
     <!-- КОНВЕРТЕР -->
     <div class="kolyada-converter">
-        <div class="kolyada-converter-title" data-i18n="kolyada.converter">📅 ПЕРЕВОД ГРИГОРИАНСКОЙ ДАТЫ В СЛАВЯНСКУЮ</div>
+        <div class="kolyada-converter-title" data-i18n="kolyada.converter">📅 ПЕРЕВОД ДАТЫ В СЛАВЯНСКУЮ</div>
         <div class="kolyada-converter-inputs">
             <input type="number" id="kolyadaConvYear" placeholder="Год" data-i18n-placeholder="kolyada.ph.year" value="2012">
             <select id="kolyadaConvMonth">
@@ -110,6 +110,10 @@
             <input type="number" id="kolyadaConvDay" placeholder="День" data-i18n-placeholder="kolyada.ph.day" value="22" min="1" max="31">
             <input type="number" id="kolyadaConvHour" placeholder="Час" data-i18n-placeholder="kolyada.ph.hour" value="19" min="0" max="23">
             <input type="number" id="kolyadaConvMinute" placeholder="Мин" data-i18n-placeholder="kolyada.ph.minute" value="00" min="0" max="59">
+            <select id="kolyadaConvStyle">
+                <option value="greg" selected data-i18n="kolyada.style.greg">Новый стиль (григорианский)</option>
+                <option value="jul" data-i18n="kolyada.style.jul">Старый стиль (юлианский)</option>
+            </select>
         </div>
         <div style="text-align:center">
             <button id="kolyadaConvertBtn" data-i18n="kolyada.convert">🔄 ПЕРЕСЧИТАТЬ</button>
