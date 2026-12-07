@@ -1,0 +1,16 @@
+Copyright (c) 2026 Pavel (meweryk). All rights reserved.
+
+«Книга знаков» (az-book-ved): source code, design, images (splash-bg.webp,
+icons, meweryk-glyph.webp, footer.webp, sokol.webp) and translations are the
+property of the author. Viewing the code and using the published application
+are permitted. Copying, modifying, redistributing or using any part of this
+project in other works requires the author's written permission.
+
+Third-party parts keep their own licenses:
+- Bootstrap 5.3.2 and Bootstrap Icons 1.11.3 (vendor/): MIT License,
+  Copyright (c) The Bootstrap Authors.
+- Fonts Ponomar, PT Serif, Noto Sans Runic, Noto Serif Devanagari
+  (vendor/fonts/): SIL Open Font License 1.1, see vendor/fonts/OFL-*.txt.
+- Quotations from books listed in README.md («Молварь»; «Родовой Букварь
+  Древнесловенской Буквицы») belong to their authors and are given for
+  reference only.
