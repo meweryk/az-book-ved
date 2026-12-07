@@ -830,66 +830,7 @@ async function initDatabase() {
   console.log('Кількість категорій в db:', Object.keys(db).length);
 }
 
-function checkForUpdates() {
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.ready.then(registration => {
-      registration.update();
-      
-      navigator.serviceWorker.addEventListener('message', event => {
-        if (event.data && event.data.type === 'SW_UPDATED') {
-          console.log('[App] New version available:', event.data.version);
-          showUpdateNotification(event.data.version);
-        }
-      });
-    });
-    
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      console.log('[App] Service Worker controller changed');
-      showToast('Оновлення застосовано');
-    });
-  }
-}
-
-function showUpdateNotification(version) {
-  const updateDiv = document.createElement('div');
-  updateDiv.className = 'update-notification';
-  updateDiv.innerHTML = `
-    <div class="update-notification-content">
-      <span>📦 Доступна нова версія (${version})</span>
-      <button onclick="applyUpdate()" class="btn btn-primary btn-sm">Оновити</button>
-      <button onclick="closeUpdateNotification()" class="btn btn-secondary btn-sm">Пізніше</button>
-    </div>
-  `;
-  document.body.appendChild(updateDiv);
-  setTimeout(() => {
-    updateDiv.classList.add('show');
-  }, 100);
-}
-
-function applyUpdate() {
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.ready.then(registration => {
-      registration.waiting?.postMessage({ type: 'SKIP_WAITING' });
-      window.location.reload();
-    });
-  }
-}
-
-function closeUpdateNotification() {
-  const notification = document.querySelector('.update-notification');
-  if (notification) {
-    notification.classList.remove('show');
-    setTimeout(() => notification.remove(), 300);
-  }
-}
-
-setInterval(() => {
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.ready.then(registration => {
-      registration.update();
-    });
-  }
-}, 30 * 60 * 1000);
+// Оновлення застосунку (Service Worker) обробляє offline.js
 
 // Функція завантаження календаря Круголѣтъ Числобога
 let kolyadaLoaded = false;
@@ -971,5 +912,4 @@ document.addEventListener('DOMContentLoaded', async () => {
   
   await initDatabase();
   switchPage('home');
-  checkForUpdates();
 });
