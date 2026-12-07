@@ -734,6 +734,10 @@ function switchPage(pageId) {
   if (pageId === 'kolyada') {
     loadKolyadaCalendar();
   }
+  if (pageId === 'about') {
+    const v = document.getElementById('aboutVersion');
+    if (v) v.textContent = self.APP_VERSION || APP_VERSION;
+  }
   
   window.scrollTo(0, 0);
 }
