@@ -11,8 +11,10 @@
         <h4 data-i18n="kolyada.cycleStart">📅 НАЧАЛО ЦИКЛА (Круг Жизни 144 лета)</h4>
         <div class="kolyada-row">
             <input type="number" id="kolyadaStartHour" placeholder="Час" data-i18n-placeholder="kolyada.ph.hour" min="0" max="23" value="19">
-            <input type="number" id="kolyadaStartMinute" placeholder="Мин" data-i18n-placeholder="kolyada.ph.minute" min="0" max="59" value="0">
+            <input type="number" id="kolyadaStartMinute" placeholder="Мин" data-i18n-placeholder="kolyada.ph.minute" min="0" max="59" value="30">
         </div>
+        <h4 data-i18n="kolyada.utc">🌍 ЧАСОВОЙ ПОЯС (без летнего времени)</h4>
+        <select id="kolyadaUtcOffset"><option value="-12">UTC−12</option><option value="-11">UTC−11</option><option value="-10">UTC−10</option><option value="-9">UTC−9</option><option value="-8">UTC−8</option><option value="-7">UTC−7</option><option value="-6">UTC−6</option><option value="-5">UTC−5</option><option value="-4">UTC−4</option><option value="-3">UTC−3</option><option value="-2">UTC−2</option><option value="-1">UTC−1</option><option value="0">UTC+0</option><option value="1">UTC+1</option><option value="2" selected>UTC+2</option><option value="3">UTC+3</option><option value="3.5">UTC+3:30</option><option value="4">UTC+4</option><option value="4.5">UTC+4:30</option><option value="5">UTC+5</option><option value="5.5">UTC+5:30</option><option value="6">UTC+6</option><option value="7">UTC+7</option><option value="8">UTC+8</option><option value="9">UTC+9</option><option value="9.5">UTC+9:30</option><option value="10">UTC+10</option><option value="11">UTC+11</option><option value="12">UTC+12</option><option value="13">UTC+13</option><option value="14">UTC+14</option></select>
         <h4 data-i18n="kolyada.yearNames">🏷️ НАЗВАНИЯ ЛЕТ (16-летний цикл)</h4>
         <select id="kolyadaVersionSelect">
             <option value="hinevych" data-i18n="kolyada.v.hinevych">Версия Хиневича</option>

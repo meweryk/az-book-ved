@@ -6,6 +6,8 @@ let KOLYADA_DATA = null;
 let cycleStart = null;
 let startSlavicYear = 7521;
 let currentVersion = "daariy";
+// Час рахується за фіксованим поясом UTC (як у Круголѣті), без переходу на літній час
+let utcOffset = 2;
 
 // Змінні для синхронізації часу
 let exactLocalMs = null;
@@ -17,8 +19,9 @@ const DEFAULT_SETTINGS = {
     year: 2012,
     month: 9,      // вересень (1-12 для зберігання)
     day: 22,
-    hour: 19,
-    minute: 0,
+    hour: 19,      // 1-а година (Паобѣдъ) починається о 19:30 за UTC+2
+    minute: 30,
+    utcOffset: 2,
     version: "daariy",
     startSlavicYear: 7521
 };
@@ -40,6 +43,8 @@ function updateSettingsInputs() {
     if (startHourEl) startHourEl.value = cycleStart.getHours();
     if (startMinuteEl) startMinuteEl.value = cycleStart.getMinutes();
     if (versionSelect) versionSelect.value = currentVersion;
+    const offsetEl = document.getElementById('kolyadaUtcOffset');
+    if (offsetEl) offsetEl.value = String(utcOffset);
 }
 
 // ========== ЗАВАНТАЖЕННЯ НАЛАШТУВАНЬ ==========
@@ -49,6 +54,9 @@ function loadSettings() {
     if (saved) {
         try {
             const s = JSON.parse(saved);
+            // Старі налаштування (без поясу) рахували від 19:00 місцевого часу — переходимо на нові
+            if (s.utcOffset === undefined) throw new Error('old settings');
+            utcOffset = s.utcOffset;
             cycleStart = new Date(s.year, s.month - 1, s.day, s.hour, s.minute, 0);
             startSlavicYear = s.startSlavicYear || DEFAULT_SETTINGS.startSlavicYear;
             currentVersion = s.version || DEFAULT_SETTINGS.version;
@@ -74,6 +82,7 @@ function applyDefaultSettings() {
     );
     startSlavicYear = DEFAULT_SETTINGS.startSlavicYear;
     currentVersion = DEFAULT_SETTINGS.version;
+    utcOffset = DEFAULT_SETTINGS.utcOffset;
 }
 
 // ========== ЗБЕРЕЖЕННЯ НАЛАШТУВАНЬ ==========
@@ -83,12 +92,14 @@ function saveSettings() {
     const hour = Math.min(23, Math.max(0, parseInt(document.getElementById('kolyadaStartHour').value) || 0));
     const minute = Math.min(59, Math.max(0, parseInt(document.getElementById('kolyadaStartMinute').value) || 0));
     const version = document.getElementById('kolyadaVersionSelect').value;
+    const offsetEl = document.getElementById('kolyadaUtcOffset');
+    if (offsetEl) utcOffset = parseFloat(offsetEl.value) || 0;
     
     cycleStart = new Date(year, month - 1, day, hour, minute, 0);
     currentVersion = version;
     
     localStorage.setItem('koleda_settings', JSON.stringify({
-        year, month, day, hour, minute,
+        year, month, day, hour, minute, utcOffset,
         startSlavicYear: startSlavicYear,
         version
     }));
@@ -96,6 +107,23 @@ function saveSettings() {
     const settingsPanel = document.getElementById('kolyadaSettingsPanel');
     if (settingsPanel) settingsPanel.classList.remove('show');
     updateUI();
+    if (window.homeClock) window.homeClock.refresh();
+}
+
+// Дата, у якої UTC-поля показують час за обраним поясом (UTC+utcOffset)
+function zoneDate(date) {
+    return new Date(date.getTime() + utcOffset * 3600000);
+}
+function utcLabel() {
+    const h = Math.trunc(utcOffset), m = Math.round(Math.abs(utcOffset - h) * 60);
+    return `UTC${utcOffset < 0 ? '−' : '+'}${Math.abs(h)}${m ? ':' + String(m).padStart(2, '0') : ''}`;
+}
+// Мить для «настінного» часу y-m-d h:min за обраним поясом
+function makeZoneDate(y, m, d, h, min) {
+    const dt = new Date(0);
+    dt.setUTCFullYear(y, m, d);
+    dt.setUTCHours(h, min, 0, 0);
+    return new Date(dt.getTime() - utcOffset * 3600000);
 }
 
 // Функція для визначення літнього часу (з 22 березня по 22 вересня)
@@ -237,12 +265,6 @@ function daysInMonth(y, m, julian) {
     const leap = julian ? y % 4 === 0 : (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
     return leap ? 29 : 28;
 }
-// new Date(y, ...) трактує роки 0–99 як 1900–1999, тому рік задаємо окремо
-function makeLocalDate(y, m, d, h, min) {
-    const dt = new Date(2000, 0, 1, h, min, 0, 0);
-    dt.setFullYear(y, m, d);
-    return dt;
-}
 function fmtYMD(y, m, d) {
     return `${String(d).padStart(2, '0')}.${String(m + 1).padStart(2, '0')}.${y}`;
 }
@@ -276,16 +298,17 @@ function toSlavic(date) {
     if (!KOLYADA_DATA) return null;
     if (!(date instanceof Date) || isNaN(date.getTime())) return null;
     
-    // Початок слов'янської доби (за замовчуванням 19:00 попереднього вечора)
+    // Початок слов'янської доби (за замовчуванням 19:30 попереднього вечора за UTC+2)
+    const z = zoneDate(date);
     const startSec = cycleStart.getHours() * 3600 + cycleStart.getMinutes() * 60;
-    const localSec = date.getHours() * 3600 + date.getMinutes() * 60 + date.getSeconds() + date.getMilliseconds() / 1000;
-    let dn = dayNumber(date.getFullYear(), date.getMonth(), date.getDate());
+    const localSec = z.getUTCHours() * 3600 + z.getUTCMinutes() * 60 + z.getUTCSeconds() + z.getUTCMilliseconds() / 1000;
+    let dn = dayNumber(z.getUTCFullYear(), z.getUTCMonth(), z.getUTCDate());
     let secInDay = localSec - startSec;
     if (secInDay >= 0) dn += 1;          // після початку доби — вже наступний день
     else secInDay += 86400;
 
     // Лѣто: новоліття за правилом Круголѣта (див. yearStartDayNumber)
-    let slavicYear = date.getFullYear() + 5509;
+    let slavicYear = z.getUTCFullYear() + 5509;
     while (dn < yearStartDayNumber(slavicYear)) slavicYear -= 1;
     while (dn >= yearStartDayNumber(slavicYear + 1)) slavicYear += 1;
     const daysLeft = dn - yearStartDayNumber(slavicYear);
@@ -322,7 +345,7 @@ function toSlavic(date) {
     // Переконуємось, що індекс у межах 0-15
     const safeHourIndex = Math.min(Math.max(hourZeroBased, 0), KOLYADA_DATA.hours_16.length - 1);
     
-    const isSummer = isSummerTime(date);
+    const isSummer = isSummerTime(z);
     const hourData = KOLYADA_DATA.hours_16[safeHourIndex];
     // Запобігаємо помилці, якщо hourData все ще undefined
     if (!hourData) {
@@ -379,7 +402,11 @@ function toSlavic(date) {
         chertog: chertog,
         chertogDescription: chertogDescription,
         hall: hall,
-        hallDescription: hallDescription
+        hallDescription: hallDescription,
+        dayNumber: dn,
+        weekdayIdx: weekdayIdx,
+        monthDays: getMonthDays(monthIdx, isCurrentSacred),
+        secInDay: secInDay
     };
 }
 
@@ -459,7 +486,7 @@ function updateUI() {
     const startTimeStr = `${startHour.toString().padStart(2, '0')}:${startMinute.toString().padStart(2, '0')}`;
     const dayStartLabel = document.getElementById('kolyadaDayStartLabel');
     if (dayStartLabel) {
-        dayStartLabel.innerHTML = t('kolyada.dayStart', { t: startTimeStr });
+        dayStartLabel.innerHTML = t('kolyada.dayStart', { t: `${startTimeStr} ${utcLabel()}` });
     }
 }
 
@@ -480,7 +507,7 @@ function showConverterResult() {
         hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59;
     // Дата старого стилю переводиться в григоріанську через номер доби
     const g = valid ? (julian ? gregorianFromDayNumber(julianDayNumber(year, month, day)) : { y: year, m: month, d: day }) : null;
-    const inputDate = g ? makeLocalDate(g.y, g.m, g.d, hour, minute) : new Date(NaN);
+    const inputDate = g ? makeZoneDate(g.y, g.m, g.d, hour, minute) : new Date(NaN);
     if (isNaN(inputDate.getTime())) {
         const resultText = document.getElementById('kolyadaConvResultText');
         if (resultText) resultText.innerHTML = t('kolyada.badDate');
@@ -513,7 +540,7 @@ function showConverterResult() {
     }
     
     const resultHtml = `
-        <div style="font-size:0.9rem; margin-bottom:0.4rem;">📅 ${julian ? `${fmtYMD(year, month, day)} ${t('kolyada.style.julShort')} = ` : ''}${fmtYMD(g.y, g.m, g.d)} ${t('kolyada.style.gregShort')}, ${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}</div>
+        <div style="font-size:0.9rem; margin-bottom:0.4rem;">📅 ${julian ? `${fmtYMD(year, month, day)} ${t('kolyada.style.julShort')} = ` : ''}${fmtYMD(g.y, g.m, g.d)} ${t('kolyada.style.gregShort')}, ${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')} (${utcLabel()})</div>
         <div style="border-top:1px solid #c4a35a; margin:0.4rem 0;"></div>
         <div><strong>${t('kolyada.year')}:</strong> ${s.year} (${s.yearName})</div>
         <div><strong>${t('kolyada.month')}:</strong> ${s.month} — ${s.monthDescription}</div>
@@ -536,18 +563,18 @@ function showConverterResult() {
 
 // Встановити поточний час у конвертер
 function setCurrentToConverter() {
-    const now = new Date(getCurrentLocalMs());
+    const now = zoneDate(new Date(getCurrentLocalMs()));
     const yearEl = document.getElementById('kolyadaConvYear');
     const monthEl = document.getElementById('kolyadaConvMonth');
     const dayEl = document.getElementById('kolyadaConvDay');
     const hourEl = document.getElementById('kolyadaConvHour');
     const minuteEl = document.getElementById('kolyadaConvMinute');
     
-    if (yearEl) yearEl.value = now.getFullYear();
-    if (monthEl) monthEl.value = now.getMonth() + 1;
-    if (dayEl) dayEl.value = now.getDate();
-    if (hourEl) hourEl.value = now.getHours();
-    if (minuteEl) minuteEl.value = now.getMinutes();
+    if (yearEl) yearEl.value = now.getUTCFullYear();
+    if (monthEl) monthEl.value = now.getUTCMonth() + 1;
+    if (dayEl) dayEl.value = now.getUTCDate();
+    if (hourEl) hourEl.value = now.getUTCHours();
+    if (minuteEl) minuteEl.value = now.getUTCMinutes();
     const styleEl = document.getElementById('kolyadaConvStyle');
     if (styleEl) styleEl.value = 'greg';
     showConverterResult();
@@ -563,7 +590,9 @@ window.kolyadaCore = {
     },
     toSlavic: date => toSlavic(date),
     get data() { return KOLYADA_DATA; },
-    get dayStart() { return cycleStart; }
+    get dayStart() { return cycleStart; },
+    get utcOffset() { return utcOffset; },
+    utcLabel: () => utcLabel()
 };
 
 window.initKolyadaDar = async function() {

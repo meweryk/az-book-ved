@@ -1,7 +1,9 @@
 /* ============================================================
    clock.js — круговий годинник Круголѣта на головній сторінці.
-   Кільця (ззовні всередину): 9 місяців, 9 днів тижня, 16 годин.
-   Стрілка показує час доби, у центрі — година, частина і місцевий час.
+   Кільця (ззовні всередину): числа місяця, 9 місяців, 9 днів тижня,
+   циферблат 144 частин години, 16 годин. Золота стрілка — частина години,
+   червона «секундна» — хід усередині частини (оберт за 37,5 с).
+   У центрі, як у Круголѣті: назва години, «година.частини», час і пояс UTC.
    Під годинником — описи поточного лѣта, дня, години, чертога і залу.
    Розрахунки бере з kolyadaDar.js (window.kolyadaCore).
    ============================================================ */
@@ -12,7 +14,7 @@
   if (!root) return;
 
   const NS = 'http://www.w3.org/2000/svg';
-  const R = { mOut: 156, mIn: 126, wOut: 124, wIn: 98, hOut: 96, hIn: 70, part: 64 };
+  const R = { mOut: 146, mIn: 123, wOut: 121, wIn: 101, dOut: 99, hOut: 76, hIn: 55 };
   let svg = null, info = null, timer = null, built = false, lastKey = '';
 
   function el(name, attrs, parent) {
@@ -75,40 +77,49 @@
     return cells;
   }
 
-  let months = [], weekdays = [], hours = [], hand, partArc, centerHour, centerPart, centerTime;
+  let months = [], weekdays = [], hours = [], days = [], daysGroup, daysCount = 0;
+  let partHand, secHand, centerName, centerNum, centerTime;
+  let lastText = '', lastDays = '';
+  const D_R = 157, D_DOT = 8.2;
 
   function build(data) {
     root.innerHTML = '';
-    svg = el('svg', { viewBox: '-160 -160 320 320', class: 'kclock', role: 'img' });
+    svg = el('svg', { viewBox: '-168 -168 336 336', class: 'kclock', role: 'img' });
     root.appendChild(svg);
-    el('circle', { r: 158, class: 'kclock-bg' }, svg);
-    months = ring(el('g', {}, svg), 'k-month', 9, R.mIn, R.mOut, { arc: data.months.map(m => m.name) }, 12, 'kcm');
-    weekdays = ring(el('g', {}, svg), 'k-week', 9, R.wIn, R.wOut, { arc: data.weekdays.map(w => w.name) }, 9.5, 'kcw');
-    hours = ring(el('g', {}, svg), 'k-hour', 16, R.hIn, R.hOut, { plain: data.hours_16.map(h => h.index) }, 10, 'kch');
-    el('circle', { r: R.part, class: 'kclock-face' }, svg);
-    // 144 частини години — тонкі риски
+    el('circle', { r: 167, class: 'kclock-bg' }, svg);
+    daysGroup = el('g', { class: 'k-days' }, svg);
+    months = ring(el('g', {}, svg), 'k-month', 9, R.mIn, R.mOut, { arc: data.months.map(m => m.name) }, 11.5, 'kcm');
+    weekdays = ring(el('g', {}, svg), 'k-week', 9, R.wIn, R.wOut, { arc: data.weekdays.map(w => w.name) }, 8.6, 'kcw');
+    // Циферблат 144 частин години
+    el('circle', { r: R.dOut, class: 'kclock-dial' }, svg);
     const ticks = el('g', { class: 'k-ticks' }, svg);
-    for (let i = 0; i < 144; i += 4) {
-      const [x1, y1] = pt(R.part - 2, i * 2.5), [x2, y2] = pt(R.part - (i % 36 === 0 ? 9 : 5), i * 2.5);
-      el('line', { x1, y1, x2, y2 }, ticks);
+    for (let i = 0; i < 144; i++) {
+      const long = i % 12 === 0, mid = i % 4 === 0;
+      const [x1, y1] = pt(R.dOut - 1, i * 2.5), [x2, y2] = pt(R.dOut - (long ? 7 : mid ? 4.5 : 2.6), i * 2.5);
+      el('line', { x1, y1, x2, y2, class: long ? 'long' : '' }, ticks);
+      if (long) {
+        const [x, y] = pt(R.dOut - 12.5, i * 2.5);
+        const tx = el('text', { x, y, class: 'k-tick-num', 'text-anchor': 'middle', 'dominant-baseline': 'central' }, ticks);
+        tx.textContent = i || 144;
+      }
     }
-    partArc = el('path', { class: 'k-part' }, svg);
-    hand = el('g', { class: 'k-hand' }, svg);
-    el('line', { x1: 0, y1: 8, x2: 0, y2: -R.mOut + 4 }, hand);
-    el('circle', { cy: -R.mOut + 4, r: 3.2 }, hand);
-    el('circle', { r: 4.5, class: 'k-pin' }, svg);
-    centerHour = el('text', { y: -14, class: 'k-c-hour', 'text-anchor': 'middle' }, svg);
-    centerPart = el('text', { y: 8, class: 'k-c-part', 'text-anchor': 'middle' }, svg);
-    centerTime = el('text', { y: 30, class: 'k-c-time', 'text-anchor': 'middle' }, svg);
+    hours = ring(el('g', {}, svg), 'k-hour', 16, R.hIn, R.hOut, { plain: data.hours_16.map(h => h.index) }, 9.5, 'kch');
+    el('circle', { r: R.hIn - 2, class: 'kclock-face' }, svg);
+    // Стрілки: золота — частина години (оберт за 1,5 год), червона — «секундна» (оберт за одну частину, 37,5 с)
+    partHand = el('g', { class: 'k-hand-part' }, svg);
+    el('line', { x1: 0, y1: -R.hIn + 3, x2: 0, y2: -R.dOut + 1 }, partHand);
+    el('path', { d: `M0 ${-R.dOut + 1}l-3.2 7h6.4z` }, partHand);
+    secHand = el('g', { class: 'k-hand-sec' }, svg);
+    el('line', { x1: 0, y1: -R.hIn + 3, x2: 0, y2: -R.dOut }, secHand);
+    el('circle', { cy: -R.dOut + 3, r: 2.2 }, secHand);
+    centerName = el('text', { y: -19, class: 'k-c-name', 'text-anchor': 'middle' }, svg);
+    centerNum = el('text', { y: 8, class: 'k-c-num', 'text-anchor': 'middle' }, svg);
+    centerTime = el('text', { y: 27, class: 'k-c-time', 'text-anchor': 'middle' }, svg);
 
     info = document.createElement('div');
     info.className = 'kclock-info';
     root.appendChild(info);
     built = true;
-  }
-
-  function mark(cells, index) {
-    cells.forEach((c, i) => c.g.classList.toggle('on', i === index));
   }
 
   function esc(s) {
@@ -121,6 +132,38 @@
       (text ? `<div class="kc-text">${esc(text)}</div>` : '') + (extra || '') + '</div>';
   }
 
+  // Минулі — «past», поточний — «on»
+  function mark(cells, index) {
+    cells.forEach((c, i) => {
+      c.g.classList.toggle('on', i === index);
+      c.g.classList.toggle('past', i < index);
+    });
+  }
+
+  // Числа місяця по зовнішньому колу (40 або 41)
+  function buildDays(s) {
+    const key = `${s.year}|${s.monthIdx}|${s.day}`;
+    if (key === lastDays) return;
+    lastDays = key;
+    daysGroup.innerHTML = '';
+    days = [];
+    daysCount = s.monthDays;
+    const step = 360 / daysCount;
+    for (let d = 1; d <= daysCount; d++) {
+      const wd = (((s.weekdayIdx - (s.day - d)) % 9) + 9) % 9;
+      const cls = ['k-day'];
+      if (wd === 8) cls.push('rest-big');            // Неделя
+      else if (wd === 2 || wd === 6) cls.push('rest'); // Третейникъ, Седмица
+      if (d < s.day) cls.push('past');
+      if (d === s.day) cls.push('on');
+      const g = el('g', { class: cls.join(' ') }, daysGroup);
+      const [x, y] = pt(D_R, (d - 1) * step);
+      el('circle', { cx: x, cy: y, r: D_DOT }, g);
+      const tx = el('text', { x, y, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, g);
+      tx.textContent = d;
+    }
+  }
+
   function render() {
     const core = window.kolyadaCore;
     if (!core || !core.data) return;
@@ -129,24 +172,25 @@
     const s = core.toSlavic(now);
     if (!s) return;
     const data = core.data;
+    const partSec = data.meta.part_seconds, hourSec = data.meta.hour_seconds;
+    const inHour = s.secInDay % hourSec;
+    const inPart = inHour % partSec;
 
+    partHand.setAttribute('transform', `rotate(${(inHour / hourSec * 360).toFixed(2)})`);
+    secHand.setAttribute('transform', `rotate(${(inPart / partSec * 360).toFixed(2)})`);
+
+    // Текст і кільця — не частіше разу на секунду
+    const sec = Math.floor(now.getTime() / 1000);
+    if (sec === lastText) return;
+    lastText = sec;
+    buildDays(s);
     mark(months, s.monthIdx - 1);
-    mark(weekdays, data.weekdays.findIndex(w => w.name === s.weekday));
+    mark(weekdays, s.weekdayIdx);
     mark(hours, s.hour - 1);
-
-    // Стрілка: частка доби від її початку
-    const start = core.dayStart;
-    const startSec = start.getHours() * 3600 + start.getMinutes() * 60;
-    let sec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds() - startSec;
-    if (sec < 0) sec += 86400;
-    hand.setAttribute('transform', `rotate(${(sec / 86400 * 360).toFixed(2)})`);
-    const partDeg = Math.min(359.9, (s.part - 1 + (s.sig - 1) / 144) / 144 * 360);
-    const [x1, y1] = pt(R.part - 2, 0), [x2, y2] = pt(R.part - 2, partDeg);
-    partArc.setAttribute('d', `M${x1} ${y1}A${R.part - 2} ${R.part - 2} 0 ${partDeg > 180 ? 1 : 0} 1 ${x2} ${y2}`);
-
-    centerHour.textContent = s.hourName;
-    centerPart.textContent = `${t('kolyada.hour')} ${s.hour} · ${t('kolyada.part')} ${s.part}`;
-    centerTime.textContent = now.toLocaleTimeString(i18n.locale, { hour: '2-digit', minute: '2-digit' });
+    centerName.textContent = s.hourName;
+    // Як у Круголѣті: година . пройдені частини
+    centerNum.textContent = `${s.hour}.${String(s.part - 1).padStart(3, '0')}`;
+    centerTime.textContent = `${now.toLocaleTimeString(i18n.locale, { hour: '2-digit', minute: '2-digit', second: '2-digit' })} · ${core.utcLabel()}`;
 
     // Описи оновлюємо лише при зміні години/дня/мови
     const key = [s.year, s.monthIdx, s.day, s.hour, i18n.lang].join('|');
@@ -158,7 +202,7 @@
         `<div class="kc-text">${swatch}${esc(s.elementName)} (${esc(s.elementColor)}) — ${esc(s.elementMeaning)}</div>`) +
       card(t('kolyada.day'), `${s.day} ${esc(s.month)} · ${esc(s.weekday)}`,
         `${s.monthDescription}. ${s.weekdayDescription}`) +
-      card(t('kolyada.hour'), `${s.hour} · ${esc(s.hourName)}`, s.hourDescription) +
+      card(t('kolyada.hour'), `${s.hour} · ${esc(s.hourName)} · ${t('kolyada.part')} ${s.part}`, s.hourDescription) +
       (s.chertog ? card(t('kolyada.chertog'), `${esc(s.chertog.name)} · ${esc(s.chertog.god)}`,
         s.chertog.description, `<div class="kc-text"><em>${esc(t('kolyada.tree'))}: ${esc(s.chertog.tree)}</em></div>`) : '') +
       (s.hall ? card(t('kolyada.hall'), `${s.hall.index} · ${esc(s.hall.name)}`, s.hall.description) : '');
@@ -173,15 +217,21 @@
     if (visible()) render();
   }
 
+  // Плавний хід стрілок: кадр анімації, поки годинник видно
+  function frame() {
+    tick();
+    timer = requestAnimationFrame(frame);
+  }
+
   async function start() {
     if (!window.kolyadaCore || !(await window.kolyadaCore.ready())) return;
     render();
-    if (!timer) timer = setInterval(tick, 1000);
+    if (!timer) timer = requestAnimationFrame(frame);
   }
 
-  document.addEventListener('langchange', () => { lastKey = ''; tick(); });
+  document.addEventListener('langchange', () => { lastKey = ''; lastText = ''; tick(); });
   document.addEventListener('visibilitychange', tick);
-  window.homeClock = { refresh: () => { lastKey = ''; tick(); } };
+  window.homeClock = { refresh: () => { lastKey = ''; lastText = ''; lastDays = ''; tick(); } };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
