@@ -78,11 +78,10 @@ function applyDefaultSettings() {
 
 // ========== ЗБЕРЕЖЕННЯ НАЛАШТУВАНЬ ==========
 function saveSettings() {
-    const year = parseInt(document.getElementById('kolyadaStartYear').value);
-    const month = parseInt(document.getElementById('kolyadaStartMonth').value);
-    const day = parseInt(document.getElementById('kolyadaStartDay').value);
-    const hour = parseInt(document.getElementById('kolyadaStartHour').value);
-    const minute = parseInt(document.getElementById('kolyadaStartMinute').value);
+    // Дата відліку фіксована (1 Рамхатъ 7521), налаштовується лише час початку доби
+    const year = DEFAULT_SETTINGS.year, month = DEFAULT_SETTINGS.month, day = DEFAULT_SETTINGS.day;
+    const hour = Math.min(23, Math.max(0, parseInt(document.getElementById('kolyadaStartHour').value) || 0));
+    const minute = Math.min(59, Math.max(0, parseInt(document.getElementById('kolyadaStartMinute').value) || 0));
     const version = document.getElementById('kolyadaVersionSelect').value;
     
     cycleStart = new Date(year, month - 1, day, hour, minute, 0);
@@ -213,64 +212,57 @@ function getMonthByDayOffset(dayOffset, isSacred) {
     return { monthIdx: 0, dayInMonth: dayOffset };
 }
 
+// ========== КАЛЕНДАРНА МАТЕМАТИКА ==========
+// Номер доби від 1970-01-01 без урахування годинника і переходів на літній час
+function dayNumber(y, m, d) {
+    return Math.floor(Date.UTC(y, m, d) / 86400000);
+}
+
+// Лѣто в 16-літньому крузі (1..16). 7521 — 1-е лѣто (Путь), 7536 — 16-е, священне (369 днів)
+function letoOf(slavicYear) {
+    return ((slavicYear % 16) + 16) % 16 || 16;
+}
+
+// Номер доби 1 Рамхатъ (новоліття) для слов'янського року.
+// Відлік безперервний від 1 Рамхатъ 7521 = 23.09.2012 (доба почалася ввечері 22.09):
+// звичайне лѣто — 365 днів, 16-е (священне) — 369, тож 16 літ = 5844 доби,
+// рівно стільки ж, скільки 16 григоріанських років з 4 високосними.
+// Тому в 1901–2099 роках новоліття припадає на 23 вересня (лѣта 1–4),
+// 22 (5–8), 21 (9–12) і 20 (13–16), як у Круголѣті. Поза цими роками
+// (1900 і 2100 не високосні) дата зсувається на добу, а дні тижня
+// лишаються безперервними.
+const YEAR_REF = 7521;
+const YEAR_REF_DAY = dayNumber(2012, 8, 23);
+function yearStartDayNumber(slavicYear) {
+    const n = slavicYear - YEAR_REF;
+    const blocks = Math.floor(n / 16);
+    return YEAR_REF_DAY + blocks * 5844 + (n - blocks * 16) * 365;
+}
+
+const WEEK_REF_DAY = YEAR_REF_DAY; // 1 Рамхатъ 7521 — Понедельникъ
+
 // ОСНОВНА ФУНКЦІЯ ПЕРЕКЛАДУ ГРИГОРІАНСЬКОЇ ДАТИ В СЛОВ'ЯНСЬКУ
 
 function toSlavic(date) {
     if (!KOLYADA_DATA) return null;
     if (!(date instanceof Date) || isNaN(date.getTime())) return null;
     
-    const targetMs = date.getTime();
-    const cycleMs = cycleStart.getTime();
-    const cycleDaysMs = KOLYADA_DATA.meta.cycle_days * 86400000;
-    const cycleYears = KOLYADA_DATA.meta.cycle_length_years;
-    
-    let adjustedCycleMs = cycleMs;
-    let adjustedYear = startSlavicYear;
-    
-    // Якщо дата раніше початку циклу, знаходимо найближчий попередній цикл
-    if (targetMs < cycleMs) {
-        const diffMs = cycleMs - targetMs;
-        let cyclesBack = Math.floor(diffMs / cycleDaysMs);
-        adjustedCycleMs = cycleMs - cyclesBack * cycleDaysMs;
-        adjustedYear = startSlavicYear - cyclesBack * cycleYears;
-    }
-    
-    let diffMs = targetMs - adjustedCycleMs;
-    
-    /*const startHour = cycleStart.getHours();
-    if (date.getHours() < startHour) {
-        diffMs -= 86400000;
-    }*/
-    
-    // Коригуємо від’ємний diffMs
-    let totalDays;
-    if (diffMs >= 0) {
-        totalDays = Math.floor(diffMs / 86400000);
-        diffMs = diffMs % 86400000;
-    } else {
-        // diffMs від’ємний, додаємо стільки діб, щоб він став додатним
-        let daysToAdd = Math.ceil(-diffMs / 86400000);
-        totalDays = -daysToAdd;
-        diffMs += daysToAdd * 86400000;
-    }
-    
-    // Визначення року (безпечний лічильник)
-    let yearOffset = 0;
-    let daysLeft = totalDays;
-    const maxYears = 2000;
-    
-    while (yearOffset < maxYears) {
-        const isSacred = ((adjustedYear + yearOffset - startSlavicYear) % KOLYADA_DATA.meta.subcycle_length_years === KOLYADA_DATA.meta.subcycle_length_years - 1);
-        const yearDays = isSacred ? KOLYADA_DATA.meta.sacred_year_days : KOLYADA_DATA.meta.simple_year_days;
-        if (daysLeft < yearDays) break;
-        daysLeft -= yearDays;
-        yearOffset++;
-    }
-    
-    const slavicYear = adjustedYear + yearOffset;
-    
+    // Початок слов'янської доби (за замовчуванням 19:00 попереднього вечора)
+    const startSec = cycleStart.getHours() * 3600 + cycleStart.getMinutes() * 60;
+    const localSec = date.getHours() * 3600 + date.getMinutes() * 60 + date.getSeconds() + date.getMilliseconds() / 1000;
+    let dn = dayNumber(date.getFullYear(), date.getMonth(), date.getDate());
+    let secInDay = localSec - startSec;
+    if (secInDay >= 0) dn += 1;          // після початку доби — вже наступний день
+    else secInDay += 86400;
+
+    // Лѣто: новоліття за правилом Круголѣта (див. yearStartDayNumber)
+    let slavicYear = date.getFullYear() + 5509;
+    while (dn < yearStartDayNumber(slavicYear)) slavicYear -= 1;
+    while (dn >= yearStartDayNumber(slavicYear + 1)) slavicYear += 1;
+    const daysLeft = dn - yearStartDayNumber(slavicYear);
+
     // Визначення місяця
-    const isCurrentSacred = ((slavicYear - startSlavicYear) % KOLYADA_DATA.meta.subcycle_length_years === KOLYADA_DATA.meta.subcycle_length_years - 1);
+    const isCurrentSacred = letoOf(slavicYear) === 16;
     const { monthIdx, dayInMonth } = getMonthByDayOffset(daysLeft, isCurrentSacred);
     const slavicDay = dayInMonth + 1;
     const monthData = KOLYADA_DATA.months[monthIdx];
@@ -294,15 +286,12 @@ function toSlavic(date) {
         }
     }
     
-    // Час (слов'янський) – виправлена частина
-    let secInDay = (diffMs % 86400000) / 1000;
-    if (secInDay < 0) secInDay += 86400;
+    // Час (слов'янський)
     if (secInDay >= 86400) secInDay = 86399.999; // безпечне обмеження
     
     const hourZeroBased = Math.floor(secInDay / KOLYADA_DATA.meta.hour_seconds);
     // Переконуємось, що індекс у межах 0-15
     const safeHourIndex = Math.min(Math.max(hourZeroBased, 0), KOLYADA_DATA.hours_16.length - 1);
-    const displayHour = (safeHourIndex === 0) ? KOLYADA_DATA.meta.hours_per_day : safeHourIndex;
     
     const isSummer = isSummerTime(date);
     const hourData = KOLYADA_DATA.hours_16[safeHourIndex];
@@ -312,6 +301,7 @@ function toSlavic(date) {
         return null;
     }
     const hourName = hourData.name;
+    const displayHour = hourData.index || safeHourIndex + 1; // номер збігається з назвою години
     const hourDescription = isSummer ?
         `${hourData.description}, ${hourData.time_start_summer}-${hourData.time_end_summer}, ${hourData.part_of_day}` :
         `${hourData.description}, ${hourData.time_start_winter}-${hourData.time_end_winter}, ${hourData.part_of_day}`;
@@ -320,10 +310,10 @@ function toSlavic(date) {
     const part = Math.floor(rem / KOLYADA_DATA.meta.part_seconds) + 1;
     const sig = Math.floor((rem % KOLYADA_DATA.meta.part_seconds) / (KOLYADA_DATA.meta.part_seconds / KOLYADA_DATA.meta.sig_per_part)) + 1;
     
-    // День тижня (9-денний) зі зміщенням +8, щоб 1 Рамхат був Неделею
-    const daysSinceStart = Math.floor((targetMs - adjustedCycleMs) / 86400000);
-    let weekdayIdx = (daysSinceStart + 9) % KOLYADA_DATA.weekdays.length;
-    if (weekdayIdx < 0) weekdayIdx += KOLYADA_DATA.weekdays.length;
+    // День тижня (9-денний)
+    // 1 Рамхатъ 7521 (23.09.2012) — Понедельникъ; тиждень безперервний, 9 днів
+    const nWeek = KOLYADA_DATA.weekdays.length;
+    const weekdayIdx = (((dn - WEEK_REF_DAY) % nWeek) + nWeek) % nWeek;
     const weekdayData = KOLYADA_DATA.weekdays[weekdayIdx];
     const weekday = weekdayData.name;
     const weekdayDescription = weekdayData.description;
@@ -526,6 +516,18 @@ function setCurrentToConverter() {
 }
 
 // Ініціалізація (експортуємо в глобальний об'єкт)
+// Спільний доступ до календаря для інших частин застосунку (годинник на головній)
+window.kolyadaCore = {
+    async ready() {
+        if (!KOLYADA_DATA && !(await loadKolyadaData())) return false;
+        if (!cycleStart) loadSettings();
+        return true;
+    },
+    toSlavic: date => toSlavic(date),
+    get data() { return KOLYADA_DATA; },
+    get dayStart() { return cycleStart; }
+};
+
 window.initKolyadaDar = async function() {
     const dataLoaded = await loadKolyadaData();
     if (!dataLoaded) {

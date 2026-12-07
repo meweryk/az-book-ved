@@ -349,8 +349,11 @@ function selectCategory(cat, btn) {
     activeButton = null;
     document.getElementById('mainSection').innerHTML = '';
     document.getElementById('symbolList').textContent = '';
+    document.getElementById('homePage').classList.remove('has-category');
+    if (window.homeClock) homeClock.refresh();
     return;
   }
+  document.getElementById('homePage').classList.add('has-category');
   if (activeButton) activeButton.classList.remove('active');
   activeCategory = cat;
   activeButton = btn;
@@ -441,9 +444,10 @@ function selectCategory(cat, btn) {
   const properties = document.createElement('div');
   const propInput = document.createElement('input');
   propInput.placeholder = t('field.addProp');
-  propInput.className = 'form-control d-inline-block w-75';
+  propInput.className = 'form-control';
   const addPropBtn = document.createElement('button');
-  addPropBtn.innerText = '+';
+  addPropBtn.innerHTML = '<i class="bi bi-plus-lg"></i>';
+  addPropBtn.title = t('field.addProp');
   addPropBtn.className = 'btn btn-secondary btn-sm';
   const props = [];
   addPropBtn.onclick = () => {
@@ -458,12 +462,12 @@ function selectCategory(cat, btn) {
     properties.innerHTML = `<strong>${t('field.props')}</strong><ul>` + props.map(p => `<li>${p}</li>`).join('') + '</ul>';
   };
   const row = document.createElement('div');
-  row.className = 'property-input';
+  row.className = 'property-input input-group';
   row.append(propInput, addPropBtn);
   const btnRow = document.createElement('div');
   btnRow.className = 'btn-row';
   const submit = document.createElement('button');
-  submit.innerText = t('btn.save');
+  submit.innerHTML = `<i class="bi bi-check2"></i> ${t('btn.save')}`;
   submit.className = 'btn btn-success btn-sm';
   submit.onclick = () => {
     let sym = symbol.value.trim();
@@ -491,7 +495,7 @@ function selectCategory(cat, btn) {
     selectCategory(cat, btn);
   };
   const delBtn = document.createElement('button');
-  delBtn.innerText = t('btn.delete');
+  delBtn.innerHTML = `<i class="bi bi-trash3"></i> ${t('btn.delete')}`;
   delBtn.className = 'btn btn-danger btn-sm';
   delBtn.onclick = async () => {
     const sym = symbol.value.trim();

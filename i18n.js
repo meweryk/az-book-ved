@@ -82,7 +82,7 @@
       'kolyada.loadError': 'Ошибка загрузки календаря «Круголѣтъ Числобога»',
       'kolyada.subtitle': 'Составлено по мифам, легендам и сведениям из сети интернет',
       'kolyada.settings': '⚙️ НАСТРОЙКИ',
-      'kolyada.cycleStart': '📅 НАЧАЛО ЦИКЛА (Круг Жизни 144 лета)',
+      'kolyada.cycleStart': '🕖 НАЧАЛО СУТОК (вечер накануне)',
       'kolyada.yearNames': '🏷️ НАЗВАНИЯ ЛЕТ (16-летний цикл)',
       'kolyada.v.hinevych': 'Версия Хиневича',
       'kolyada.v.alternative': 'Альтернативная',
@@ -119,6 +119,7 @@
 
       'ui.ok': 'OK',
       'ui.cancel': 'Отмена',
+      'data.title': 'Данные: CSV и резервная копия',
       'off.updateBtn': 'Обновить',
       'backup.save': 'Резервная копия',
       'backup.restore': 'Восстановить',
@@ -217,7 +218,7 @@
       'kolyada.loadError': 'Помилка завантаження календаря «Круголѣтъ Числобога»',
       'kolyada.subtitle': 'Складено за міфами, легендами та відомостями з мережі інтернет',
       'kolyada.settings': '⚙️ НАЛАШТУВАННЯ',
-      'kolyada.cycleStart': '📅 ПОЧАТОК ЦИКЛУ (Коло Життя 144 літа)',
+      'kolyada.cycleStart': '🕖 ПОЧАТОК ДОБИ (напередодні ввечері)',
       'kolyada.yearNames': '🏷️ НАЗВИ РОКІВ (16-річний цикл)',
       'kolyada.v.hinevych': 'Версія Хіневича',
       'kolyada.v.alternative': 'Альтернативна',
@@ -254,6 +255,7 @@
 
       'ui.ok': 'OK',
       'ui.cancel': 'Скасувати',
+      'data.title': 'Дані: CSV і резервна копія',
       'off.updateBtn': 'Оновити',
       'backup.save': 'Резервна копія',
       'backup.restore': 'Відновити',
