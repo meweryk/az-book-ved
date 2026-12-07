@@ -598,22 +598,37 @@ strong { color: var(--v-gold-light); }
 .kclock .k-hour .cell { fill: #1a4339; }
 .kclock .label { fill: var(--v-ink); }
 .kclock .k-hour .label { font-family: 'PT Serif', serif; fill: var(--v-ink-soft); }
-.kclock .on .cell { fill: var(--v-cinnabar); }
-.kclock .on .label { fill: var(--v-gold-light); }
-.kclock .k-week.on .cell { fill: var(--v-sky); }
-.kclock .k-week.on .label { fill: #0e2721; }
-.kclock .k-hour.on .cell { fill: var(--v-gold); }
-.kclock .k-hour.on .label { fill: var(--v-on-gold); font-weight: 700; }
+/* прошедшие — зелёные, текущий — небесный, как в Круголѣте */
+.kclock .past .cell { fill: #3a8f66; }
+.kclock .past .label { fill: var(--v-ink); }
+.kclock .on .cell { fill: var(--v-sky); }
+.kclock .on .label { fill: #0e2721; font-weight: 700; }
+/* числа месяца по внешнему кругу */
+.k-day circle { fill: #1a4339; stroke: var(--v-line); stroke-width: 0.7; }
+.k-day text { font-family: 'PT Serif', serif; font-size: 8.4px; fill: var(--v-ink-soft); }
+.k-day.past circle { fill: #43a372; stroke: #5cc08b; }
+.k-day.past text { fill: var(--v-ink); }
+.k-day.rest circle { fill: #f3c9c0; stroke: #e7a79a; }
+.k-day.rest text { fill: #6b2a1a; }
+.k-day.rest.past circle { fill: #43a372; stroke: #5cc08b; }
+.k-day.rest.past text { fill: var(--v-ink); }
+.k-day.rest-big circle { fill: var(--v-cinnabar); stroke: var(--v-cinnabar-dark); }
+.k-day.rest-big text { fill: #fff3d6; }
+.k-day.on circle { fill: var(--v-sky); stroke: #fff; stroke-width: 1.4; }
+.k-day.on text { fill: #0e2721; font-weight: 700; }
+/* циферблат 144 частей */
+.kclock-dial { fill: #163a31; stroke: var(--v-line); stroke-width: 0.6; }
+.k-ticks line { stroke: var(--v-line); stroke-width: 0.8; }
+.k-ticks line.long { stroke: var(--v-gold); stroke-width: 1.2; }
+.k-tick-num { font-family: 'PT Serif', serif; font-size: 6.4px; fill: var(--v-ink-soft); }
 .kclock-face { fill: #13342c; stroke: var(--v-line); }
-.k-ticks line { stroke: var(--v-line); stroke-width: 1; }
-.k-part { fill: none; stroke: var(--v-saffron); stroke-width: 3; stroke-linecap: round; }
-.k-hand line { stroke: var(--v-cinnabar-dark); stroke-width: 2; stroke-linecap: round; }
-.k-hand circle { fill: var(--v-gold); stroke: var(--v-cinnabar-dark); stroke-width: 1; }
-.k-hand { transition: transform 0.6s ease; }
-.k-pin { fill: var(--v-cinnabar-dark); }
-.k-c-hour { font-size: 17px; fill: var(--v-gold); }
-.k-c-part { font-family: 'PT Serif', serif; font-size: 9px; fill: var(--v-ink-soft); letter-spacing: 0.5px; }
-.k-c-time { font-family: 'PT Serif', serif; font-size: 13px; fill: var(--v-ink); }
+.k-hand-part line { stroke: var(--v-gold); stroke-width: 2.4; stroke-linecap: round; }
+.k-hand-part path { fill: var(--v-gold); }
+.k-hand-sec line { stroke: var(--v-cinnabar); stroke-width: 1; stroke-linecap: round; }
+.k-hand-sec circle { fill: var(--v-cinnabar); }
+.k-c-name { font-size: 13px; fill: var(--v-gold); }
+.k-c-num { font-family: 'PT Serif', serif; font-size: 21px; font-weight: 700; fill: var(--v-ink); letter-spacing: 0.5px; }
+.k-c-time { font-family: 'PT Serif', serif; font-size: 7.6px; fill: var(--v-ink-soft); }
 
 .kclock-info {
   display: grid;
