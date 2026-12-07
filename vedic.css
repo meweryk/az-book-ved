@@ -1,0 +1,385 @@
+/* ============================================================
+   vedic.css — ведичне оформлення «Книги знаків».
+   Підключається ОСТАННІМ, після style.css і kolyadaDar.css.
+   Усі кольори — у змінних нижче: щоб змінити тему, правте лише їх.
+   ============================================================ */
+:root {
+  --v-bg: #f4e9d0;            /* пергамент */
+  --v-bg-soft: #fbf4e3;       /* світлий пергамент (картки) */
+  --v-bg-deep: #ecdcb8;       /* темніший пергамент (плитки) */
+  --v-ink: #3b2414;           /* чорнило, основний текст */
+  --v-ink-soft: #7a5a3a;      /* другорядний текст */
+  --v-line: #d6bd8c;          /* лінії, рамки */
+  --v-ochre: #b5832a;         /* охра */
+  --v-gold: #e2bd5b;          /* золото */
+  --v-gold-light: #f3dc97;
+  --v-cinnabar: #a8321e;      /* кіновар, акцент */
+  --v-cinnabar-dark: #6e2412;
+  --v-saffron: #d9822b;       /* шафран */
+  --v-header-1: #5e1f0e;      /* шапка: градієнт */
+  --v-header-2: #8c3418;
+
+  --v-font-text: 'PT Serif', 'Ponomar', 'Noto Sans Runic', 'Noto Serif Devanagari', Georgia, serif;
+  --v-font-title: 'Ponomar', 'PT Serif', 'Noto Sans Runic', 'Noto Serif Devanagari', serif;
+
+  /* Орнамент: ланцюжок ромбів, як на вишивці */
+  --v-ornament: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8' viewBox='0 0 24 8'%3E%3Cpath d='M0 4 L4 0 L8 4 L4 8 Z M12 4 L16 0 L20 4 L16 8 Z' fill='%23e2bd5b'/%3E%3Cpath d='M8 4 L12 2 L16 4 L12 6 Z M20 4 L24 2 L24 6 Z M0 2 L0 6 L-4 4 Z' fill='%23a8321e'/%3E%3C/svg%3E");
+}
+
+/* ---------- Основа ---------- */
+html, body {
+  background-color: var(--v-bg);
+}
+body {
+  color: var(--v-ink);
+  font-family: var(--v-font-text);
+  font-size: 0.9rem;
+  font-variant-numeric: lining-nums;
+  background-image:
+    radial-gradient(ellipse at top, rgba(255, 250, 235, 0.9), transparent 60%),
+    radial-gradient(ellipse at bottom, rgba(214, 189, 140, 0.25), transparent 70%);
+  background-attachment: fixed;
+  padding-top: 70px;
+  padding-bottom: 54px;
+}
+h1, h2, h3, h4, h5 {
+  font-family: var(--v-font-title);
+  color: var(--v-cinnabar);
+  font-weight: 400;
+  letter-spacing: 0.5px;
+}
+.section > h4,
+.section > .d-flex h4 {
+  font-size: 1.45rem;
+}
+.section > h4::after,
+.section > .d-flex::after {
+  content: '';
+  display: block;
+  height: 8px;
+  margin: 4px 0 10px;
+  background: var(--v-ornament) repeat-x left center;
+  opacity: 0.8;
+}
+.section > .d-flex { flex-wrap: wrap; }
+.section > .d-flex::after { flex-basis: 100%; }
+strong { color: var(--v-cinnabar-dark); }
+::selection { background: var(--v-gold-light); }
+
+/* ---------- Шапка ---------- */
+.navbar {
+  background: linear-gradient(135deg, var(--v-header-1), var(--v-header-2));
+  border-bottom: 0;
+  box-shadow: 0 2px 8px rgba(60, 20, 5, 0.35);
+}
+.navbar::after,
+.fixed-footer::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 8px;
+  background: var(--v-ornament) repeat-x left center;
+}
+.navbar::after { bottom: -8px; }
+.fixed-footer::before { top: -8px; }
+.navbar-title {
+  font-family: var(--v-font-title);
+  color: var(--v-gold);
+  font-size: 1.7rem;
+  font-weight: 400;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.navbar-left { min-width: 0; }
+.navbar-inner { min-height: 52px; gap: 8px; }
+.navbar-logo {
+  filter: drop-shadow(0 0 4px rgba(243, 220, 151, 0.55));
+}
+.menu-toggle { color: var(--v-gold); }
+.menu-toggle:hover { background-color: rgba(243, 220, 151, 0.15); }
+
+.status-chip,
+.install-btn,
+.lang-switch {
+  border-color: rgba(226, 189, 91, 0.7);
+  background: rgba(255, 245, 220, 0.12);
+  color: var(--v-gold-light);
+}
+.lang-switch button { color: var(--v-gold-light); font-family: var(--v-font-text); }
+.lang-switch button.active { background: var(--v-gold); color: var(--v-header-1); }
+.status-chip.is-ready   { border-color: var(--v-gold); color: var(--v-gold-light); }
+.status-chip.is-partial { border-color: var(--v-saffron); color: #ffd7a8; }
+.status-chip.is-offline { border-color: #c9b59a; color: #e8dccb; }
+
+/* ---------- Бокове меню ---------- */
+.nav-container {
+  background: linear-gradient(180deg, var(--v-bg-soft), var(--v-bg));
+  border-left: 3px double var(--v-ochre);
+  box-shadow: -4px 0 16px rgba(60, 20, 5, 0.25);
+}
+.nav-btn,
+.nav-link-external,
+.nav-divider {
+  color: var(--v-ink);
+  font-family: var(--v-font-text);
+}
+.nav-btn { font-size: 1rem; }
+.nav-btn:hover,
+.nav-link-external:hover {
+  background-color: var(--v-bg-deep);
+  color: var(--v-cinnabar-dark);
+}
+.nav-btn.active {
+  color: var(--v-cinnabar);
+  background-color: rgba(168, 50, 30, 0.08);
+  border-left: 3px solid var(--v-cinnabar);
+}
+.nav-divider {
+  color: var(--v-ochre);
+  font-family: var(--v-font-title);
+  font-size: 1rem;
+  opacity: 1;
+}
+
+/* ---------- Підвал ---------- */
+.fixed-footer {
+  background: linear-gradient(135deg, var(--v-header-1), var(--v-header-2));
+  border-top: 0;
+}
+.copyright { color: var(--v-gold-light); }
+
+/* ---------- Категорії ---------- */
+.energy-category-btn,
+.category-btn {
+  background-color: var(--v-bg-soft);
+  border: 1px solid var(--v-line);
+  color: var(--v-ink);
+  font-family: var(--v-font-text);
+  font-size: 0.9rem;
+}
+.energy-category-btn {
+  font-family: var(--v-font-title);
+  font-size: 1.15rem;
+  letter-spacing: 1px;
+  color: var(--v-cinnabar-dark);
+}
+.energy-category-btn:hover,
+.category-btn:hover { background-color: var(--v-bg-deep); }
+.energy-category-btn.active,
+.category-btn.active {
+  background: linear-gradient(180deg, var(--v-cinnabar), var(--v-cinnabar-dark));
+  border-color: var(--v-cinnabar-dark);
+  color: var(--v-gold-light);
+}
+
+/* ---------- Плитки знаків ---------- */
+#symbolList,
+#wordAnalysis,
+.symbol-keyboard {
+  background-color: var(--v-bg-soft);
+  border: 1px solid var(--v-line);
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 3px var(--v-bg-soft), inset 0 0 0 4px rgba(181, 131, 42, 0.35);
+}
+.symbol-btn,
+.symbol-keyboard-btn {
+  font-family: var(--v-font-title);
+  font-size: 1.25rem;
+  line-height: 1.2;
+  background: linear-gradient(180deg, var(--v-bg-soft), var(--v-bg-deep));
+  border: 1px solid var(--v-line);
+  border-radius: 6px;
+  color: var(--v-ink) !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 1px 2px rgba(60, 20, 5, 0.12);
+  transition: transform 0.1s, background 0.2s;
+}
+.symbol-btn:hover,
+.symbol-keyboard-btn:hover {
+  background: linear-gradient(180deg, var(--v-gold-light), var(--v-gold));
+  color: var(--v-cinnabar-dark) !important;
+}
+.symbol-btn:active,
+.symbol-keyboard-btn:active { transform: translateY(1px); }
+.symbol-keyboard-btn.special-btn,
+.symbol-keyboard-btn.btn-danger,
+.symbol-keyboard-btn.btn-warning {
+  font-family: var(--v-font-text);
+  font-size: 0.85rem;
+}
+
+/* ---------- Форми та кнопки ---------- */
+.form-control,
+.input-group .form-control,
+.form-select {
+  background-color: #fffaf0;
+  border-color: var(--v-line);
+  color: var(--v-ink);
+  font-family: var(--v-font-text);
+  font-size: 0.9rem;
+}
+.form-control:focus {
+  border-color: var(--v-ochre);
+  box-shadow: 0 0 0 0.2rem rgba(181, 131, 42, 0.2);
+}
+.form-control::placeholder { color: #a8916f; }
+
+.btn { font-family: var(--v-font-text); }
+.btn-primary,
+.btn-success {
+  background: linear-gradient(180deg, var(--v-cinnabar), var(--v-cinnabar-dark));
+  border-color: var(--v-cinnabar-dark);
+  color: var(--v-gold-light);
+}
+.btn-primary:hover,
+.btn-success:hover,
+.btn-primary:focus,
+.btn-success:focus {
+  background: var(--v-cinnabar-dark);
+  border-color: var(--v-cinnabar-dark);
+  color: #fff;
+}
+.btn-secondary {
+  background: var(--v-bg-deep);
+  border-color: var(--v-line);
+  color: var(--v-ink);
+}
+.btn-secondary:hover,
+.btn-secondary:focus {
+  background: var(--v-line);
+  border-color: var(--v-ochre);
+  color: var(--v-ink);
+}
+.btn-danger {
+  background: #fff3ea;
+  border-color: var(--v-cinnabar);
+  color: var(--v-cinnabar);
+}
+.btn-danger:hover {
+  background: var(--v-cinnabar);
+  color: #fff;
+}
+.btn-outline-primary {
+  border-color: var(--v-ochre);
+  color: var(--v-ochre);
+}
+.btn-outline-primary:hover,
+.symbols-toggle-btn.active {
+  background-color: var(--v-ochre);
+  border-color: var(--v-ochre);
+  color: #fff;
+}
+
+/* ---------- Розбір слова ---------- */
+.analysis-tabs { border-bottom-color: var(--v-line); }
+.analysis-tabs .nav-link {
+  color: var(--v-ink-soft);
+  cursor: pointer;
+}
+.analysis-tabs .nav-link.active {
+  color: var(--v-cinnabar);
+  background-color: var(--v-bg-soft);
+  border-color: var(--v-line) var(--v-line) var(--v-bg-soft);
+}
+#wordAnalysis { color: var(--v-ink); line-height: 1.5; }
+.interpretation {
+  background-color: #fbefd2;
+  border-left: 4px solid var(--v-saffron);
+  color: var(--v-ink);
+}
+.sum-highlight { color: var(--v-cinnabar); }
+
+/* ---------- Пошук ---------- */
+.search-result-item { border-bottom-color: var(--v-line); }
+.search-result-item:hover { background-color: rgba(226, 189, 91, 0.15); }
+.search-result-item strong {
+  font-family: var(--v-font-title);
+  font-size: 1.1rem;
+  color: var(--v-cinnabar);
+}
+.search-result-item .text-muted { color: var(--v-ochre) !important; }
+.search-highlight {
+  color: var(--v-cinnabar-dark);
+  background-color: rgba(226, 189, 91, 0.45);
+}
+.no-results-alert {
+  background: #fbe3d6;
+  border-color: var(--v-cinnabar);
+  color: var(--v-cinnabar-dark);
+}
+.toast-message {
+  background-color: var(--v-header-1);
+  color: var(--v-gold-light);
+  border: 1px solid var(--v-gold);
+}
+
+/* ---------- Круголѣтъ Числобога ---------- */
+#kolyadaPage .kolyada-slavic-title {
+  font-family: var(--v-font-title);
+  font-size: 1.3rem;
+  font-weight: 400;
+  color: var(--v-cinnabar) !important;
+}
+#kolyadaPage .kolyada-subtitle { color: var(--v-ink-soft); }
+#kolyadaPage .kolyada-card {
+  background: var(--v-bg-soft) !important;
+  border-color: var(--v-line);
+  box-shadow: 0 4px 14px rgba(60, 20, 5, 0.12);
+}
+#kolyadaPage .kolyada-slavic,
+#kolyadaPage .kolyada-modern,
+#kolyadaPage .kolyada-converter {
+  background: #f8edd6 !important;
+  border-color: var(--v-line);
+}
+#kolyadaPage .kolyada-time-block,
+#kolyadaPage .kolyada-item {
+  background: linear-gradient(180deg, #fffaf0, var(--v-bg-deep)) !important;
+  border-color: var(--v-line);
+}
+#kolyadaPage .kolyada-time-value,
+#kolyadaPage .kolyada-item .kolyada-value,
+#kolyadaPage .kolyada-modern .kolyada-time {
+  font-family: var(--v-font-text);
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--v-ink) !important;
+}
+#kolyadaPage .kolyada-item .kolyada-value { font-family: var(--v-font-title); }
+#kolyadaPage .kolyada-time-label,
+#kolyadaPage .kolyada-hint,
+#kolyadaPage .kolyada-label,
+#kolyadaPage .kolyada-date { color: var(--v-ochre) !important; }
+#kolyadaPage .kolyada-hour-name,
+#kolyadaPage .kolyada-weekday-name {
+  font-family: var(--v-font-title);
+  font-weight: 400;
+  font-size: 1.4rem;
+  color: var(--v-cinnabar) !important;
+}
+#kolyadaPage .kolyada-hour-desc,
+#kolyadaPage .kolyada-weekday-desc,
+#kolyadaPage .kolyada-month-desc { color: var(--v-ink-soft) !important; }
+#kolyadaPage .kolyada-chertog-desc { color: #5b6b3a !important; border-top-color: var(--v-line); }
+#kolyadaPage .kolyada-hall-desc { color: var(--v-ochre) !important; }
+#kolyadaPage .kolyada-converter button,
+#kolyadaPage .kolyada-settings-panel button {
+  background: linear-gradient(180deg, var(--v-cinnabar), var(--v-cinnabar-dark));
+  color: var(--v-gold-light);
+}
+#kolyadaPage .kolyada-converter button:hover { background: var(--v-cinnabar-dark); }
+
+@media (max-width: 480px) {
+  .navbar-title { font-size: 1.25rem; }
+  .navbar-logo { max-height: 34px; }
+  body { font-size: 0.85rem; }
+  #kolyadaPage .kolyada-slavic-title { font-size: 1.05rem; }
+}
+@media (max-width: 430px) {
+  .status-chip .status-text { display: none; }
+  .status-chip { padding: 2px 6px; }
+}
+@media (max-width: 360px) {
+  .navbar-title { font-size: 1.05rem; }
+}
