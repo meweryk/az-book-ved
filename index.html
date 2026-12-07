@@ -64,6 +64,7 @@
       <button class="nav-btn" data-page="analyze" data-i18n="nav.analyze">Разбор слова</button>
       <button class="nav-btn" data-page="search" data-i18n="nav.search">Поиск по символу</button>
       <button class="nav-btn" data-page="kolyada" data-i18n="nav.kolyada">Круголѣтъ Числобога</button>
+      <button class="nav-btn" data-page="about" data-i18n="nav.about">О приложении</button>
       <span class="nav-divider" data-i18n="nav.other">Другие работы</span>
       <a href="https://meweryk.github.io/Wave-of-land/index.html" class="nav-link-external" target="_blank" data-i18n="nav.planets">Частоты планет</a>
       <a href="https://meweryk.github.io/word-torsion/" class="nav-link-external" target="_blank" data-i18n="nav.torsion">Торсионный контраст текста</a>
@@ -147,6 +148,15 @@
     
     <!-- Сторінка Круголѣтъ Числобога -->
     <div id="kolyadaPage" class="page-container"></div>
+
+    <!-- Сторінка Про застосунок -->
+    <div id="aboutPage" class="page-container">
+      <div class="section about-section">
+        <div data-i18n-html="about.html"></div>
+        <p class="about-version"><span data-i18n="about.version">Версия</span> <span id="aboutVersion"></span></p>
+        <img src="./meweryk-glyph.webp" alt="meweryk" class="about-glyph" width="48" height="48">
+      </div>
+    </div>
   </main>
 
   <!-- Фіксований футер -->
@@ -156,7 +166,6 @@
     <a href="./footer.webp" class="footer-image-link">
       <img src="./footer.webp" alt="meweryk" class="footer-image" width="56" height="18">
     </a>
-    <span class="footer-author" data-i18n="footer.author">© 2026 Павел</span>
   </div>
 </footer>
 

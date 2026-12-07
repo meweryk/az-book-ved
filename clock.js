@@ -78,7 +78,6 @@
   }
 
   let months = [], weekdays = [], hours = [], days = [], daysGroup, daysCount = 0;
-  let zoneSelect, zoneLabel;
   let partHand, secHand, centerName, centerNum, centerTime;
   let lastText = '', lastDays = '';
   const D_R = 157, D_DOT = 8.2;
@@ -117,25 +116,6 @@
     centerNum = el('text', { y: 8, class: 'k-c-num', 'text-anchor': 'middle' }, svg);
     centerTime = el('text', { y: 27, class: 'k-c-time', 'text-anchor': 'middle' }, svg);
 
-    // Поправка поясу UTC прямо під годинником
-    const zone = document.createElement('label');
-    zone.className = 'kclock-zone';
-    zoneLabel = document.createElement('span');
-    zoneSelect = document.createElement('select');
-    zoneSelect.className = 'form-select form-select-sm';
-    const offsets = [];
-    for (let h = -12; h <= 14; h++) offsets.push(h);
-    offsets.push(3.5, 4.5, 5.5, 9.5);
-    offsets.sort((a, b) => a - b).forEach(v => {
-      const o = document.createElement('option');
-      const h = Math.trunc(Math.abs(v));
-      o.value = String(v);
-      o.textContent = `UTC${v < 0 ? '−' : '+'}${h}${v % 1 ? ':30' : ''}`;
-      zoneSelect.appendChild(o);
-    });
-    zoneSelect.addEventListener('change', () => window.kolyadaCore.setUtcOffset(zoneSelect.value));
-    zone.append(zoneLabel, zoneSelect);
-    root.appendChild(zone);
 
     info = document.createElement('div');
     info.className = 'kclock-info';
@@ -208,8 +188,6 @@
     mark(months, s.monthIdx - 1);
     mark(weekdays, s.weekdayIdx);
     mark(hours, s.hour - 1);
-    if (document.activeElement !== zoneSelect) zoneSelect.value = String(core.utcOffset);
-    zoneLabel.textContent = t('kolyada.zone');
     centerName.textContent = s.hourName;
     // Як у Круголѣті: година . пройдені частини
     centerNum.textContent = `${s.hour}.${String(s.part - 1).padStart(3, '0')}`;
