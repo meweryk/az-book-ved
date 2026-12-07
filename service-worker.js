@@ -41,6 +41,7 @@ const STATIC_URLS = [
   './splash-bg.webp',
   './sokol.webp',
   './footer.webp',
+  './meweryk-glyph.webp',
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-192.png',

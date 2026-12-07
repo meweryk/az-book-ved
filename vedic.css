@@ -157,6 +157,8 @@ strong { color: var(--v-gold-light); }
   border-top: 0;
 }
 .copyright { color: var(--v-gold-light); }
+.footer-glyph { width: 22px; height: 22px; border-radius: 50%; }
+.footer-author { font-size: 0.75rem; color: var(--v-ink-soft); letter-spacing: 0.3px; }
 
 /* ---------- Категорії ---------- */
 .energy-category-btn,
