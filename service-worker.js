@@ -25,6 +25,7 @@ const STATIC_URLS = [
   './version.js',
   './i18n.js',
   './style.css',
+  './vedic.css',
   './script.js',
   './offline.js',
   './sings.json',
@@ -40,7 +41,18 @@ const STATIC_URLS = [
   './vendor/bootstrap.bundle.min.js',
   './vendor/bootstrap-icons.min.css',
   './vendor/fonts/bootstrap-icons.woff2',
-  './vendor/fonts/bootstrap-icons.woff'
+  './vendor/fonts/bootstrap-icons.woff',
+  './vendor/fonts.css',
+  './vendor/fonts/noto-sans-runic-runic-400-normal.woff2',
+  './vendor/fonts/noto-serif-devanagari-devanagari-400-normal.woff2',
+  './vendor/fonts/ponomar-cyrillic-400-normal.woff2',
+  './vendor/fonts/ponomar-cyrillic-ext-400-normal.woff2',
+  './vendor/fonts/pt-serif-cyrillic-400-normal.woff2',
+  './vendor/fonts/pt-serif-cyrillic-700-normal.woff2',
+  './vendor/fonts/pt-serif-cyrillic-ext-400-normal.woff2',
+  './vendor/fonts/pt-serif-cyrillic-ext-700-normal.woff2',
+  './vendor/fonts/pt-serif-latin-400-normal.woff2',
+  './vendor/fonts/pt-serif-latin-700-normal.woff2'
 ];
 
 const DATA_FILES = ['/sings.json', '/kolyadaDar.json'];
