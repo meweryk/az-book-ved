@@ -2,9 +2,9 @@ name: Перевірка бази знаків
 
 on:
   push:
-    paths: ['sings.json', 'kolyadaDar.json', 'tools/check-data.mjs']
+    paths: ['sings.json', 'sings.uk.json', 'kolyadaDar.json', 'kolyadaDar.ru.json', 'tools/check-data.mjs']
   pull_request:
-    paths: ['sings.json', 'kolyadaDar.json', 'tools/check-data.mjs']
+    paths: ['sings.json', 'sings.uk.json', 'kolyadaDar.json', 'kolyadaDar.ru.json', 'tools/check-data.mjs']
 
 jobs:
   check:

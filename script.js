@@ -122,28 +122,35 @@ async function getAppVersion() {
   return "1.0.0";
 }
 
-const numberInterpretations = {
-  1: "Абсолют → А (1)",
-  3: "Троичность → Г (3)",
-  7: "Божеств. мудрость → З (7)",
-  9: "Цикл завершения → Ѳ (9), Ч (90→9)",
-  40: "Испытание → М (40)",
-  60: "Просветление → Ѯ (60)",
-  70: "Защита → О (70)",
-  100: "Творение → Р (100)",
-  200: "Энергия → С (200)",
-  300: "Закон → Т (300)",
-  400: "Мировые врата → У (400), Ѵ (400)",
-  500: "Чистота → Ф (500)",
-  600: "Баланс → Х (600)",
-  700: "Тайное знание → Ѱ (700)",
-  800: "Вечность → Ѡ (800)",
-  900: "Совершенство → Ц (900), Ѧ (900)",
-  108: "Полнота божественной истины",
-  144: "Гармония рода и света",
-  222: "Дуальность материи и духа",
-  507: "Троичность просветления"
+// Тлумачення числа беремо з бази (категорія «Числа»), мовою інтерфейсу
+function numberInterp(n) {
+  const item = db.numbers && db.numbers[String(n)];
+  const props = item && Array.isArray(item.свойства) ? item.свойства.filter(Boolean) : [];
+  return props.map(p => dataTr.tr(p)).join('; ');
+}
+
+// Старі та сучасні написання → ключі букв у базі.
+// Деякі ключі набрані не кирилицею (S — латинська, Ɣ, Ψ — грецька, Ө),
+// тому звичайне ѕ, ѳ, ѱ, ꙋ з клавіатури інакше не знаходились.
+const LETTER_ALIASES = {
+  'ѕ': 's', 'ѳ': 'ө', 'ѱ': 'ψ', 'ꙋ': 'ɣ', 'ѹ': 'ɣ', 'ȣ': 'ɣ', 'ω': 'ѡ', 'ѻ': 'о', 'ꙁ': 'з',
+  'й': 'ӕ',   // ижа — [и] краткое, [й]
+  'я': 'ꙗ',   // арь — [я]
+  'э': 'ѥ',   // ѥдо — эдо
+  'ё': 'ѩ',   // ѩта — ёта
+  'ґ': 'г'
 };
+
+function findLetterKey(ch) {
+  const letters = db['letters'] || {};
+  const lower = ch.toLowerCase();
+  const want = LETTER_ALIASES[lower] || lower;
+  return Object.keys(letters).find(key => key.toLowerCase() === want)
+    || Object.keys(letters).find(key => key.toLowerCase() === lower) || null;
+}
+
+// Лише літери: пробіли, цифри й розділові знаки в розборі пропускаються
+const isLetter = ch => /\p{L}/u.test(ch);
 
 function showToast(message) {
   const toast = document.getElementById('toastMessage');
@@ -178,7 +185,7 @@ function reduceToSingleDigit(num) {
     steps.push({
       expression: digits.join(' + '),
       sum: sum,
-      interpretation: numberInterpretations[sum]
+      interpretation: numberInterp(sum)
     });
     current = sum;
   }
@@ -191,10 +198,11 @@ function analyzeByNumbers(word) {
   const parts = [];
   const validLetters = [];
   for (const char of word) {
-    const symbolKey = Object.keys(letters).find(key => key.toLowerCase() === char);
+    if (!isLetter(char)) continue;
+    const symbolKey = findLetterKey(char);
     const info = symbolKey ? letters[symbolKey] : null;
-    if (info && info.число && parseInt(info.число) > 0) {
-      const num = parseInt(info.число);
+    const num = info ? parseInt(info.число) : NaN;
+    if (num > 0) {
       total += num;
       parts.push(`${symbolKey}(${num})`);
       validLetters.push(symbolKey);
@@ -203,25 +211,23 @@ function analyzeByNumbers(word) {
   if (parts.length === 0) {
     return t('analyze.noNumbers');
   }
+  const interp = n => {
+    const text = numberInterp(n);
+    return text ? `<div class="interpretation">${n}: ${text}</div>` : '';
+  };
   let result = t('analyze.word', { w: word.toUpperCase() }) + '\n\n';
   result += t('analyze.composition', { c: validLetters.join('') }) + '\n';
   result += `${t('analyze.calc')} ${parts.join(' + ')} = <span class="sum-highlight">${total}</span>\n`;
-  if (numberInterpretations[total]) {
-    result += `<div class="interpretation">${total}: ${numberInterpretations[total]}</div>\n`;
-  }
+  result += interp(total);
   if (total > 9) {
     result += '\n' + t('analyze.reduce') + '\n';
     const reduction = reduceToSingleDigit(total);
     for (const step of reduction.steps) {
       result += `\n${step.expression} = <span class="sum-highlight">${step.sum}</span>`;
-      if (numberInterpretations[step.sum]) {
-        result += `\n<div class="interpretation">${step.sum}: ${numberInterpretations[step.sum]}</div>`;
-      }
+      if (step.sum !== reduction.final) result += interp(step.sum);
     }
     result += `\n\n${t('analyze.final')} <span class="sum-highlight">${reduction.final}</span>`;
-    if (numberInterpretations[reduction.final]) {
-      result += `\n<div class="interpretation">${reduction.final}: ${numberInterpretations[reduction.final]}</div>`;
-    }
+    result += interp(reduction.final);
   }
   return result;
 }
@@ -230,10 +236,12 @@ function analyzeByLetters(word) {
   const result = [];
   const letters = db['letters'] || {};
   for (const char of word) {
-    const symbolKey = Object.keys(letters).find(key => key.toLowerCase() === char);
+    if (!isLetter(char)) continue;
+    const symbolKey = findLetterKey(char);
     const info = symbolKey ? letters[symbolKey] : null;
     if (info) {
-      result.push(`${symbolKey}: ${info.свойства?.join(', ') || t('analyze.noData')}`);
+      const props = (info.свойства || []).map(p => dataTr.tr(p));
+      result.push(`${symbolKey}: ${props.join(', ') || t('analyze.noData')}`);
     } else {
       result.push(`${char.toUpperCase()}: ${t('analyze.notFound')}`);
     }
@@ -408,7 +416,7 @@ function selectCategory(cat, btn) {
       symbols.forEach(sym => {
         const btn = document.createElement('span');
         btn.className = 'symbol-btn';
-        btn.textContent = sym;
+        btn.textContent = dataTr.tr(sym);
         btn.onclick = () => {
           if (currentSymbolInput) {
             currentSymbolInput.value = sym;
@@ -450,6 +458,10 @@ function selectCategory(cat, btn) {
   addPropBtn.title = t('field.addProp');
   addPropBtn.className = 'btn btn-secondary btn-sm';
   const props = [];
+  // Показаний (перекладений) текст → текст основи, щоб зберегти базу без змін
+  const baseOf = new Map();
+  const shown = v => { const x = dataTr.tr(v); baseOf.set(x, v); return x; };
+  const back = v => (baseOf.has(v) ? baseOf.get(v) : dataTr.toBase(v));
   addPropBtn.onclick = () => {
     const val = propInput.value.trim();
     if (val && !props.some(p => normProp(p) === normProp(val))) {
@@ -482,11 +494,11 @@ function selectCategory(cat, btn) {
     const item = {
       имя: sym,
       категория: cat,
-      номер: number.value.trim(),
-      число: value.value.trim(),
-      свойства: [...props],
-      произношение: pron.value.trim(),
-      транскрипция: trans.value.trim(),
+      номер: back(number.value.trim()),
+      число: back(value.value.trim()),
+      свойства: props.map(back),
+      произношение: back(pron.value.trim()),
+      транскрипция: back(trans.value.trim()),
     };
     db[cat] = db[cat] || {};
     db[cat][sym] = item;
@@ -525,12 +537,14 @@ function selectCategory(cat, btn) {
     if (existing) {
       const item = existing.data;
       symbol.value = existing.key;
-      number.value = item.номер || '';
-      value.value = item.число || '';
-      pron.value = item.произношение || '';
-      trans.value = item.транскрипция || '';
+      // Показуємо мовою інтерфейсу; при збереженні переклад повертається до основи
+      baseOf.clear();
+      number.value = shown(item.номер || '');
+      value.value = shown(item.число || '');
+      pron.value = shown(item.произношение || '');
+      trans.value = shown(item.транскрипция || '');
       props.length = 0;
-      item.свойства?.forEach(p => props.push(p));
+      item.свойства?.forEach(p => props.push(shown(p)));
       renderProps();
     } else {
       number.value = value.value = pron.value = trans.value = '';
@@ -621,7 +635,7 @@ function searchSymbol() {
       let found = false;
       let matchedProperties = [];
       
-      if (symbolLower === searchInputLower) {
+      if (symbolLower === searchInputLower || dataTr.tr(symbol).toLowerCase() === searchInputLower) {
         searchResults.push({
           symbol: symbol,
           data: data,
@@ -633,9 +647,10 @@ function searchSymbol() {
       }
       
       if (!found && searchInput.length > 1 && data.свойства) {
+        // Шукаємо і в основі, і в перекладі; показуємо мовою інтерфейсу
         data.свойства.forEach(prop => {
-          const propLower = prop.toLowerCase();
-          if (propLower.includes(searchInputLower)) {
+          const shown = dataTr.tr(prop);
+          if (prop.toLowerCase().includes(searchInputLower) || shown.toLowerCase().includes(searchInputLower)) {
             matchedProperties.push(prop);
           }
         });
@@ -657,7 +672,7 @@ function searchSymbol() {
       const resultDiv = document.createElement('div');
       resultDiv.className = 'search-result-item';
       
-      const symbolDisplay = item.symbol;
+      const symbolDisplay = dataTr.tr(item.symbol);
       const categoryDisplay = t('cat.' + item.category);
       
       function highlightText(text, searchTerm) {
@@ -667,15 +682,13 @@ function searchSymbol() {
       
       if (item.matchType === 'symbol') {
         const highlightedSymbol = highlightText(symbolDisplay, searchInput);
-        const propertiesHtml = item.data.свойства?.join(', ') || t('search.noProps');
+        const propertiesHtml = (item.data.свойства || []).map(p => dataTr.tr(p)).join(', ') || t('search.noProps');
         resultDiv.innerHTML = `<strong>${highlightedSymbol}</strong> <span class="text-muted">(${categoryDisplay})</span>: ${propertiesHtml}`;
       } else {
         const allProperties = item.data.свойства || [];
         const highlightedProps = allProperties.map(prop => {
-          if (item.matchedProperties.includes(prop)) {
-            return highlightText(prop, searchInput);
-          }
-          return prop;
+          const shown = dataTr.tr(prop);
+          return item.matchedProperties.includes(prop) ? highlightText(shown, searchInput) : shown;
         }).join(', ');
         
         resultDiv.innerHTML = `<strong>${symbolDisplay}</strong> <span class="text-muted">(${categoryDisplay})</span>: ${highlightedProps}`;
@@ -967,11 +980,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   switchPage('home');
 });
 // Перемикання мови: перемальовуємо те, що збудовано з JS
-document.addEventListener('langchange', () => {
+function rerenderData() {
   if (activeCategory && activeButton) {
     const cat = activeCategory;
+    const picked = currentSymbolInput ? currentSymbolInput.value : '';
     activeCategory = null;
     selectCategory(cat, activeButton);
+    if (picked && currentSymbolInput) {
+      currentSymbolInput.value = picked;
+      currentSymbolInput.dispatchEvent(new Event('input', { bubbles: true }));
+    }
   }
   if (symbolKeyboardVisible) createSymbolKeyboard();
   const word = document.getElementById('wordInput').value.trim().toLowerCase();
@@ -984,4 +1002,9 @@ document.addEventListener('langchange', () => {
   }
   const kolyada = document.getElementById('kolyadaPage');
   if (kolyada && kolyada.innerHTML) i18n.apply(kolyada);
-});
+  const conv = document.getElementById('kolyadaConverterResult');
+  if (conv && conv.classList.contains('show') && typeof showConverterResult === 'function') showConverterResult();
+}
+document.addEventListener('langchange', rerenderData);
+// Переклади даних вантажаться окремо — коли прийшли, перемальовуємо
+document.addEventListener('datatrready', rerenderData);

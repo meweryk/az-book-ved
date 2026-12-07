@@ -13,6 +13,7 @@
    Попередження (лише звіт):
      • однакова властивість у кількох знаків
      • властивість, що повністю міститься в іншій того ж знака
+     • текст без українського перекладу в sings.uk.json
    Нормалізація збігається з normProp() у script.js.
    ============================================================ */
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -99,6 +100,33 @@ for (const [cat, symbols] of Object.entries(data)) {
     });
   }
 }
+
+// Переклад: кожен російський текст бази має бути в sings.uk.json
+// (крім давніх молитов «Слава …» і текстів, однакових обома мовами)
+const normTr = s => String(s).replace(/\u00ad/g, '').replace(/\s+/g, ' ').trim();
+let ukMap = new Set();
+try {
+  ukMap = new Set(Object.keys(JSON.parse(readFileSync(join(root, 'sings.uk.json'), 'utf8'))).map(normTr));
+  JSON.parse(readFileSync(join(root, 'kolyadaDar.ru.json'), 'utf8'));
+} catch (e) {
+  errors.push(`файли перекладу не читаються: ${e.message}`);
+}
+const RU_ONLY = /[ыэё]|\b(и|не|что|это|его|она|они)\b/i;
+let untranslated = 0;
+for (const [cat, symbols] of Object.entries(data)) {
+  for (const [sym, item] of Object.entries(symbols)) {
+    // назви букв (произношение) — старослов'янські, їх не перекладаємо
+    const fields = cat === 'letters' ? FIELDS.filter(f => f !== 'произношение') : FIELDS;
+    const texts = [...(item.свойства || []), ...fields.map(f => item[f]).filter(v => typeof v === 'string')];
+    if (cat === 'energies') texts.push(sym);
+    texts.forEach(text => {
+      if (!text || ukMap.has(normTr(text)) || /^Слава /.test(text) || !RU_ONLY.test(text.replace(/\[[^\]]*\]/g, ''))) return;
+      untranslated++;
+      if (untranslated <= 10) warnings.push(`${cat}/${sym}: немає перекладу «${text.slice(0, 50)}»`);
+    });
+  }
+}
+if (untranslated > 10) warnings.push(`… ще без перекладу: ${untranslated - 10}`);
 
 for (const [key, ids] of where) {
   if (ids.length > 1) warnings.push(`однакова властивість у ${ids.length} знаків (${ids.slice(0, 5).join(', ')}${ids.length > 5 ? '…' : ''}): «${key.slice(0, 60)}»`);
