@@ -384,6 +384,14 @@ strong { color: var(--v-gold-light); }
   color: var(--v-ink);
 }
 #kolyadaPage .kolyada-krug > span:first-child { color: var(--v-ochre); letter-spacing: 0.5px; }
+.kolyada-krug-desc { display: block; margin-top: 0.2rem; font-size: 0.85em; line-height: 1.35; }
+#kolyadaPage .kolyada-conv-krug {
+  margin: 0.3rem 0;
+  padding: 0.3rem 0.5rem;
+  border-left: 3px solid var(--v-ochre);
+  background: rgba(196, 163, 90, 0.12);
+  border-radius: 4px;
+}
 .kolyada-swatch {
   display: inline-block;
   width: 0.8em; height: 0.8em;
