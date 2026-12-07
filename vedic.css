@@ -364,7 +364,42 @@ strong { color: var(--v-gold-light); }
 #kolyadaPage .kolyada-weekday-desc,
 #kolyadaPage .kolyada-month-desc { color: var(--v-ink-soft) !important; }
 #kolyadaPage .kolyada-chertog-desc { color: var(--v-sky) !important; border-top-color: var(--v-line); }
-#kolyadaPage .kolyada-hall-desc { color: var(--v-ochre) !important; }
+#kolyadaPage .kolyada-hall-desc { color: var(--v-ink) !important; font-weight: 400 !important; font-size: 0.8rem; }
+#kolyadaPage .kolyada-chertog-desc { font-size: 0.8rem; }
+/* Читабельность: результат конвертера тёмный, как остальной календарь */
+#kolyadaPage .kolyada-converter-result {
+  background: var(--v-field) !important;
+  color: var(--v-ink) !important;
+  border: 1px solid var(--v-line);
+}
+#kolyadaPage .kolyada-converter-result strong { color: var(--v-gold) !important; }
+#kolyadaPage .kolyada-converter-result em { color: var(--v-ink-soft); }
+#kolyadaPage .kolyada-footer { color: var(--v-ink-soft) !important; }
+#kolyadaPage .kolyada-krug {
+  text-align: center;
+  margin: 0.5rem 0.3rem 0;
+  font-size: 0.85rem;
+  color: var(--v-ink);
+}
+#kolyadaPage .kolyada-krug > span:first-child { color: var(--v-ochre); letter-spacing: 0.5px; }
+.kolyada-swatch {
+  display: inline-block;
+  width: 0.8em; height: 0.8em;
+  border-radius: 50%;
+  margin-right: 0.35em;
+  vertical-align: -0.05em;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+.kclock-zone {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.4rem auto 0;
+  color: var(--v-ink-soft);
+  font-size: 0.85rem;
+}
+.kclock-zone select { width: auto; background-color: var(--v-field); color: var(--v-ink); border-color: var(--v-line); }
 #kolyadaPage .kolyada-converter button,
 #kolyadaPage .kolyada-settings-panel button {
   background: linear-gradient(180deg, var(--v-cinnabar), var(--v-cinnabar-dark));

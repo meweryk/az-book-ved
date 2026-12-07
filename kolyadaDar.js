@@ -117,6 +117,27 @@ function saveSettings() {
 function zoneDate(date) {
     return new Date(date.getTime() + utcOffset * 3600000);
 }
+// «15 из 144 · 1-й круг лет, лѣто 15 из 16»
+function krugLetoText(s) {
+    return t('kolyada.krugText', { n: s.krugLeto, c: s.krugCircle, l: s.letoInCircle });
+}
+
+// Зміна поясу прямо з годинника на головній: зберігаємо разом з рештою налаштувань
+function setUtcOffset(value) {
+    utcOffset = parseFloat(value) || 0;
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem('koleda_settings') || '{}'); } catch (e) { saved = {}; }
+    localStorage.setItem('koleda_settings', JSON.stringify({
+        year: DEFAULT_SETTINGS.year, month: DEFAULT_SETTINGS.month, day: DEFAULT_SETTINGS.day,
+        hour: cycleStart.getHours(), minute: cycleStart.getMinutes(),
+        startSlavicYear: startSlavicYear, version: currentVersion,
+        ...saved, utcOffset
+    }));
+    updateSettingsInputs();
+    if (document.getElementById('kolyadaCard')) updateUI();
+    if (window.homeClock) window.homeClock.refresh();
+}
+
 function utcLabel() {
     const h = Math.trunc(utcOffset), m = Math.round(Math.abs(utcOffset - h) * 60);
     return `UTC${utcOffset < 0 ? '−' : '+'}${Math.abs(h)}${m ? ':' + String(m).padStart(2, '0') : ''}`;
@@ -385,8 +406,14 @@ function toSlavic(date) {
     if (safeOffset < 0) safeOffset += KOLYADA_DATA.elements.length;
     const element = KOLYADA_DATA.elements[safeOffset];
     
+    // Лѣто в Круге Жизни (144 лѣта = 9 кругов по 16): 7521 — 1-е лѣто нынешнего Круга
+    const krugLeto = (((slavicYear - YEAR_REF) % 144) + 144) % 144 + 1;
+
     return {
         year: slavicYear,
+        krugLeto: krugLeto,
+        krugCircle: Math.ceil(krugLeto / 16),
+        letoInCircle: letoOf(slavicYear),
         month: monthName,
         monthDescription: monthDescription,
         monthIdx: monthIdx + 1,
@@ -469,7 +496,8 @@ function updateUI() {
         sHourName: s.hourName,
         hourDesc: s.hourDescription,
         yearName: `✧ ${s.yearName} ✧`,
-        elementInfo: `${t('kolyada.element')}: <span style="color: ${s.elementHex}; text-shadow: 1px 1px 0 rgba(0,0,0,0.7);">${s.elementName} (${s.elementColor}) — ${s.elementMeaning}</span>`
+        krugLeto: krugLetoText(s),
+        elementInfo: `${t('kolyada.element')}: <span class="kolyada-swatch" style="background:${s.elementHex}"></span>${s.elementName} (${s.elementColor}) — ${s.elementMeaning}`
     };
     
     for (const [id, value] of Object.entries(elements)) {
@@ -556,7 +584,8 @@ function showConverterResult() {
         ${chertogHtml}
         ${hallHtml}
         <div style="border-top:1px solid #c4a35a; margin:0.4rem 0;"></div>
-        <div><strong>${t('kolyada.element')}:</strong> <span style="color: ${s.elementHex}; text-shadow: 1px 1px 0 rgba(0,0,0,0.7);">${s.elementName} (${s.elementColor}) — ${s.elementMeaning}</span></div>
+        <div><strong>${t('kolyada.krug')}:</strong> ${krugLetoText(s)}</div>
+        <div><strong>${t('kolyada.element')}:</strong> <span class="kolyada-swatch" style="background:${s.elementHex}"></span>${s.elementName} (${s.elementColor}) — ${s.elementMeaning}</div>
         <div style="width:100%; height:16px; background:${s.elementHex}; border-radius:8px; margin-top:0.4rem;"></div>
     `;
     
@@ -597,7 +626,8 @@ window.kolyadaCore = {
     get data() { return KOLYADA_DATA; },
     get dayStart() { return cycleStart; },
     get utcOffset() { return utcOffset; },
-    utcLabel: () => utcLabel()
+    utcLabel: () => utcLabel(),
+    setUtcOffset: v => setUtcOffset(v)
 };
 
 window.initKolyadaDar = async function() {
