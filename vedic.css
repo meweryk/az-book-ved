@@ -383,3 +383,59 @@ strong { color: var(--v-cinnabar-dark); }
 @media (max-width: 360px) {
   .navbar-title { font-size: 1.05rem; }
 }
+
+/* ---------- Власні вікна (ui.js) ---------- */
+.z-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(40, 15, 5, 0.55);
+}
+.z-modal-overlay[hidden] { display: none; }
+.z-modal {
+  width: 100%;
+  max-width: 420px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--v-bg-soft);
+  border: 1px solid var(--v-ochre);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(40, 15, 5, 0.45);
+  overflow: hidden;
+}
+.z-modal-head {
+  position: relative;
+  padding: 10px 16px 14px;
+  background: linear-gradient(135deg, var(--v-header-1), var(--v-header-2));
+  color: var(--v-gold);
+  font-family: var(--v-font-title);
+  font-size: 1.2rem;
+}
+.z-modal-head::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6px;
+  background: var(--v-ornament) repeat-x left center / auto 6px;
+}
+.z-modal-text {
+  padding: 14px 16px;
+  white-space: pre-line;
+  overflow-y: auto;
+  color: var(--v-ink);
+  line-height: 1.45;
+}
+.z-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 0 16px 14px;
+}
+.z-modal-actions .btn { min-width: 84px; }
