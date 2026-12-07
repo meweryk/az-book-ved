@@ -445,33 +445,6 @@ strong {
   font-size: 0.75rem;
 }
 
-.update-notification {
-  position: fixed;
-  bottom: 70px;
-  left: 50%;
-  transform: translateX(-50%) translateY(100px);
-  background: #2c3e50;
-  color: white;
-  padding: 10px 18px;
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-  z-index: 3000;
-  transition: all 0.3s ease;
-  opacity: 0;
-}
-
-.update-notification.show {
-  transform: translateX(-50%) translateY(0);
-  opacity: 1;
-}
-
-.update-notification-content {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
 /* Зменшення висоти полів вводу */
 .form-control,
 .input-group .form-control {
@@ -808,3 +781,34 @@ strong {
 }
 
 
+
+/* ===== Офлайн-індикатор і кнопка встановлення ===== */
+.navbar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.status-chip,
+.install-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid #a5d6a7;
+  background: rgba(255, 255, 255, 0.6);
+  color: #2c5e2e;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.status-chip[hidden],
+.install-btn[hidden] { display: none; }
+.status-chip.is-ready   { border-color: #66bb6a; color: #1b5e20; }
+.status-chip.is-partial { border-color: #ffb74d; color: #8a4b00; }
+.status-chip.is-offline { border-color: #bdbdbd; color: #555; }
+.status-chip .spin { display: inline-block; animation: chip-spin 1s linear infinite; }
+@keyframes chip-spin { to { transform: rotate(360deg); } }
+@media (max-width: 380px) {
+  .status-chip .status-text { display: none; }
+}

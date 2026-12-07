@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
   <title>Каталог Знаків</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link href="./vendor/bootstrap.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="./vendor/bootstrap-icons.min.css">
   <link rel="stylesheet" href="style.css">
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./icon-192.png">
@@ -21,9 +21,17 @@
         </a>
         <span class="navbar-title">Книга знаків</span>
       </div>
+      <div class="navbar-right">
+        <button type="button" class="status-chip" id="offlineStatus" hidden title="Готовність до роботи без інтернету">
+          <i class="bi bi-cloud"></i><span class="status-text">Офлайн</span>
+        </button>
+        <button type="button" class="install-btn" id="installBtn" hidden title="Встановити застосунок">
+          <i class="bi bi-download"></i>
+        </button>
       <button class="menu-toggle" id="menuToggle" aria-label="Меню">
         <i class="bi bi-list"></i>
       </button>
+      </div>
     </div>
     <div class="nav-container" id="navContainer">
       <button class="nav-btn" data-page="home">Головна</button>
@@ -120,8 +128,10 @@
   <div id="noResultsAlert" class="no-results-alert">У базі немає відповідностей</div>
   <div id="toastMessage" class="toast-message"></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="./version.js"></script>
+  <script src="./vendor/bootstrap.bundle.min.js"></script>
 <script src="./script.js"></script>
+<script src="./offline.js"></script>
 <script>
 /* ============================================================
    СТАЦІОНАРНІ ДАНІ КАТЕГОРІЇ "Енергії" (з symbols_az-book-ved_index.html.csv)
@@ -412,31 +422,8 @@ if (typeof db !== 'undefined' && db) {
 })();
 </script>
 <script>
-  // Service Worker реєстрація (динамічний шлях, автооновлення)
-  if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    const basePath = window.location.pathname.replace(/\/[^/]*$/, '');
-    
-    navigator.serviceWorker.register(`${basePath}/service-worker.js`, {
-      scope: `${basePath}/`
-    }).then(reg => {
-      console.log('SW registered:', reg);
-      
-      setInterval(() => reg.update(), 5 * 60 * 1000);
-      
-      reg.addEventListener('updatefound', () => {
-        const newWorker = reg.installing;
-        newWorker.addEventListener('statechange', () => {
-          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-            if (confirm('Доступна нова версія додатку. Оновити?')) {
-              window.location.reload();
-            }
-          }
-        });
-      });
-    }).catch(err => console.log('SW registration failed:', err));
-  });
-}// Мобільне меню (код залишається без змін)
+  // Service Worker реєструється в offline.js
+  // Мобільне меню (код залишається без змін)
   const menuToggle = document.getElementById('menuToggle');
   const navContainer = document.getElementById('navContainer');
   const navOverlay = document.getElementById('navOverlay');

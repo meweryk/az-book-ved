@@ -1,13 +1,15 @@
 {
+  "id": "./index.html",
   "name": "Книга Знаків",
   "short_name": "Знаки",
   "description": "Каталог символів, літер, рун та ізводів",
-  "start_url": "/az-book-ved/index.html",
+  "lang": "uk",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#fef7e0",
-  "theme_color": "#0d6efd",
+  "theme_color": "#f5f0e6",
   "orientation": "portrait",
-  "scope": "/az-book-ved/",
   "icons": [
     {
       "src": "icon-192.png",
@@ -20,9 +22,10 @@
       "type": "image/png"
     }
   ],
-  "screenshots": [],
-  "categories": ["reference", "education"],
+  "categories": [
+    "reference",
+    "education"
+  ],
   "dir": "ltr",
-  "prefer_related_applications": false,
-  "related_applications": []
+  "prefer_related_applications": false
 }

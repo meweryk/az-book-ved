@@ -1,145 +1,215 @@
-const CACHE_VERSION = 'v1.8.6'; // Збільште при зміні статичних файлів!
+// =============================================================
+//  Service Worker «Книга Знаків»
+//  - версія береться з version.js (одне місце для номера)
+//  - відносні шляхи: працює на GitHub Pages у будь-якій підпапці
+//  - локальний vendor/ (Bootstrap, іконки, шрифти) — без CDN
+//  - дані (sings.json, kolyadaDar.json, HTML) — мережа з таймаутом
+//  - нова версія встановлюється лише після згоди користувача
+// =============================================================
+
+importScripts('./version.js');
+const CACHE_VERSION = 'v' + self.APP_VERSION;
 const STATIC_CACHE_NAME = `az-book-static-${CACHE_VERSION}`;
 const IMAGES_CACHE_NAME = `az-book-images-${CACHE_VERSION}`;
 const DATA_CACHE_NAME = `az-book-data-${CACHE_VERSION}`;
 
-const FALLBACK_HTML = '/az-book-ved/index.html';
+const BASE_URL = new URL('./', self.location);
+const FALLBACK_HTML = new URL('./index.html', BASE_URL).href;
 
-// Статичні ресурси (абсолютні шляхи від кореня сайту)
+// Усе, що потрібно для роботи без інтернету.
+// Цей самий список використовує offline.js для індикатора.
 const STATIC_URLS = [
-  '/az-book-ved/',
-  '/az-book-ved/index.html',
-  '/az-book-ved/style.css',
-  '/az-book-ved/script.js',
-  '/az-book-ved/manifest.json',
-  '/az-book-ved/sings.json',
-  '/az-book-ved/icon-192.png',
-  '/az-book-ved/icon-512.png',
-  '/az-book-ved/kolyadaDar.html',
-  '/az-book-ved/kolyadaDar.css',
-  '/az-book-ved/kolyadaDar.js',
-  '/az-book-ved/kolyadaDar.json',
-  'https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css',
-  'https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js'
+  './',
+  './index.html',
+  './manifest.json',
+  './version.js',
+  './style.css',
+  './script.js',
+  './offline.js',
+  './sings.json',
+  './kolyadaDar.html',
+  './kolyadaDar.css',
+  './kolyadaDar.js',
+  './kolyadaDar.json',
+  './sokol.png',
+  './footer.png',
+  './icon-192.png',
+  './icon-512.png',
+  './vendor/bootstrap.min.css',
+  './vendor/bootstrap.bundle.min.js',
+  './vendor/bootstrap-icons.min.css',
+  './vendor/fonts/bootstrap-icons.woff2',
+  './vendor/fonts/bootstrap-icons.woff'
 ];
 
-// INSTALL – кешуємо статику з детальним логуванням
-self.addEventListener('install', event => {
-  console.log('[SW] Install event – початок кешування');
-  event.waitUntil(
-    caches.open(STATIC_CACHE_NAME).then(cache => {
-      console.log('[SW] Кешуємо:', STATIC_URLS);
-      return cache.addAll(STATIC_URLS);
-    }).then(() => {
-      console.log('[SW] Усі статичні ресурси закешовано');
-      return self.skipWaiting(); // активуємо одразу після встановлення
-    }).catch(err => {
-      console.error('[SW] Помилка кешування:', err);
-    })
-  );
-});
+const DATA_FILES = ['/sings.json', '/kolyadaDar.json'];
 
-// ACTIVATE – видаляємо старі кеші та отримуємо контроль
-self.addEventListener('activate', event => {
-  console.log('[SW] Activate event – видалення старих кешів');
-  const currentCaches = [STATIC_CACHE_NAME, IMAGES_CACHE_NAME, DATA_CACHE_NAME];
-  event.waitUntil(
-    caches.keys().then(cacheNames => {
-      return Promise.all(
-        cacheNames.map(cacheName => {
-          if (!currentCaches.includes(cacheName)) {
-            console.log('[SW] Видаляємо старий кеш:', cacheName);
-            return caches.delete(cacheName);
+// При поганому зв'язку не чекаємо хвилину:
+// через NETWORK_TIMEOUT_MS віддаємо те, що є в кеші.
+const NETWORK_TIMEOUT_MS = 4000;
+
+function networkFirst(request, cacheName) {
+  return new Promise(resolve => {
+    let settled = false;
+    const finish = response => {
+      if (!settled && response) {
+        settled = true;
+        resolve(response);
+      }
+    };
+    const fromCache = () => caches.match(request, { ignoreSearch: true });
+
+    const timer = setTimeout(() => {
+      fromCache().then(finish);
+    }, NETWORK_TIMEOUT_MS);
+
+    fetch(request, { cache: 'no-cache' })
+      .then(response => {
+        clearTimeout(timer);
+        if (response && response.ok) {
+          const clone = response.clone();
+          caches.open(cacheName).then(c => c.put(request, clone)).catch(() => {});
+        }
+        finish(response);
+      })
+      .catch(() => {
+        clearTimeout(timer);
+        fromCache().then(cached => {
+          if (!settled) {
+            settled = true;
+            resolve(cached || Response.error());
           }
+        });
+      });
+  });
+}
+
+// ---------- INSTALL ----------
+self.addEventListener('install', event => {
+  event.waitUntil(
+    caches.open(STATIC_CACHE_NAME).then(cache => Promise.all(
+      // cache: 'reload' — беремо файли з сервера в обхід HTTP-кешу браузера,
+      // щоб у нову версію не потрапили старі файли.
+      // Помилка одного файлу не зриває всю установку.
+      STATIC_URLS.map(url =>
+        cache.add(new Request(url, { cache: 'reload' })).catch(err => {
+          console.warn('[SW] Не закешовано:', url, '—', err.message);
         })
-      );
-    }).then(() => {
-      console.log('[SW] Старі кеші видалено, claim клієнтів');
-      return self.clients.claim(); // одразу беремо під контроль
+      )
+    )).then(() => isLegacyWorkerActive()).then(legacy => {
+      // Старий SW (до v1.9.0) не вміє приймати SKIP_WAITING,
+      // тому при переході з нього активуємося одразу.
+      if (legacy) return self.skipWaiting();
     })
+  );
+  // Інакше skipWaiting() не викликаємо: нова версія чекає,
+  // поки користувач натисне «Оновити» (повідомлення SKIP_WAITING).
+});
+
+// Чи зараз працює стара версія SW (з абсолютними шляхами, без version.js)?
+async function isLegacyWorkerActive() {
+  const names = (await caches.keys())
+    .filter(n => n.startsWith('az-book-static-') && n !== STATIC_CACHE_NAME);
+  if (!names.length) return false;
+  for (const name of names) {
+    const cache = await caches.open(name);
+    if (await cache.match(new URL('./version.js', BASE_URL).href, { ignoreSearch: true })) return false;
+  }
+  return true;
+}
+
+// ---------- ACTIVATE ----------
+self.addEventListener('activate', event => {
+  const current = [STATIC_CACHE_NAME, IMAGES_CACHE_NAME, DATA_CACHE_NAME];
+  event.waitUntil(
+    caches.keys()
+      .then(names => Promise.all(
+        names
+          .filter(name => name.startsWith('az-book-') && !current.includes(name))
+          .map(name => caches.delete(name))
+      ))
+      .then(() => self.clients.claim())
   );
 });
 
-// FETCH – стратегії кешування з логуванням
+// ---------- FETCH ----------
 self.addEventListener('fetch', event => {
-  const url = new URL(event.request.url);
-  console.log('[SW] Fetch:', event.request.method, url.pathname);
-  
-  // 1. Зображення з папки /pictures/ (якщо будуть)
+  const request = event.request;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+
+  // Зовнішні ресурси (інші сайти) — кеш, потім мережа
+  if (url.origin !== self.location.origin) {
+    event.respondWith(
+      caches.match(request).then(cached => cached || fetch(request).then(response => {
+        if (response && (response.ok || response.type === 'opaque')) {
+          const clone = response.clone();
+          caches.open(STATIC_CACHE_NAME).then(c => c.put(request, clone)).catch(() => {});
+        }
+        return response;
+      }))
+    );
+    return;
+  }
+
+  // 1) Картинки з /pictures/ — спершу кеш
   if (url.pathname.includes('/pictures/')) {
     event.respondWith(
       caches.open(IMAGES_CACHE_NAME).then(cache =>
-        cache.match(event.request).then(response => {
-          console.log('[SW] Зображення з кешу:', response ? 'знайдено' : 'не знайдено');
-          return response || fetch(event.request).then(networkResponse => {
-            cache.put(event.request, networkResponse.clone());
-            return networkResponse;
-          });
-        }).catch(() => fetch(event.request))
-      )
+        cache.match(request).then(cached => cached || fetch(request).then(response => {
+          if (response && response.ok) cache.put(request, response.clone());
+          return response;
+        }))
+      ).catch(() => caches.match(request))
     );
     return;
   }
-  
-  // 2. Дані sings.json – network-first з ігноруванням кешу HTTP
-  if (url.pathname.endsWith('sings.json')) {
+
+  // 2) Бази даних — спершу мережа (з таймаутом), потім кеш
+  if (DATA_FILES.some(f => url.pathname.endsWith(f))) {
+    event.respondWith(networkFirst(request, DATA_CACHE_NAME));
+    return;
+  }
+
+  // 3) Сторінки (HTML) — спершу мережа (з таймаутом), запасний варіант — index.html
+  if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(event.request, { cache: 'no-cache' })
-      .then(response => {
-        console.log('[SW] sings.json отримано з мережі');
-        const responseClone = response.clone();
-        caches.open(DATA_CACHE_NAME).then(cache => {
-          cache.put(event.request, responseClone);
-        });
-        return response;
-      })
-      .catch(() => {
-        console.log('[SW] sings.json – мережа недоступна, беру з кешу');
-        return caches.match(event.request);
+      networkFirst(request, STATIC_CACHE_NAME).then(response => {
+        if (response && response.type !== 'error') return response;
+        return caches.match(FALLBACK_HTML);
       })
     );
     return;
   }
-  
-  // 3. Інші запити (включаючи навігацію) – cache-first з фоновим оновленням і резервним fallback
+
+  // 4) Решта (CSS, JS, шрифти, іконки) — з кешу одразу, оновлення у фоні
   event.respondWith(
-    caches.match(event.request).then(cachedResponse => {
-      if (cachedResponse) {
-        console.log('[SW] Відповідь з кешу:', url.pathname);
-        // Фонове оновлення (stale-while-revalidate)
-        fetch(event.request).then(networkResponse => {
-          if (networkResponse && networkResponse.ok) {
-            caches.open(STATIC_CACHE_NAME).then(cache => {
-              cache.put(event.request, networkResponse.clone());
-              console.log('[SW] Оновлено кеш для:', url.pathname);
-            });
-          }
-        }).catch(() => {});
-        return cachedResponse;
-      }
-      
-      // Якщо немає в кеші – пробуємо мережу
-      console.log('[SW] Немає в кеші, запит до мережі:', url.pathname);
-      return fetch(event.request).then(networkResponse => {
-        if (networkResponse && networkResponse.ok) {
-          const responseClone = networkResponse.clone();
-          caches.open(STATIC_CACHE_NAME).then(cache => {
-            cache.put(event.request, responseClone);
-          });
+    caches.match(request, { ignoreSearch: true }).then(cached => {
+      const network = fetch(request).then(response => {
+        if (response && response.ok && response.type === 'basic') {
+          const clone = response.clone();
+          caches.open(STATIC_CACHE_NAME).then(c => c.put(request, clone)).catch(() => {});
         }
-        return networkResponse;
-      }).catch(() => {
-        // Якщо мережа недоступна – повертаємо головну сторінку як fallback
-        console.log('[SW] Мережа недоступна, повертаємо index.html з кешу');
-        return caches.match(FALLBACK_HTML);
-      });
+        return response;
+      }).catch(() => null);
+
+      if (cached) return cached;
+      return network.then(resp => resp || new Response('', { status: 504, statusText: 'Offline' }));
     })
   );
 });
 
-// Повідомлення про версію (для налагодження)
+// ---------- MESSAGE ----------
 self.addEventListener('message', event => {
-  if (event.data && event.data.type === 'GET_VERSION') {
+  const type = event.data && event.data.type;
+  if (type === 'GET_VERSION' && event.ports[0]) {
     event.ports[0].postMessage({ version: CACHE_VERSION });
+  }
+  if (type === 'GET_STATIC_URLS' && event.ports[0]) {
+    event.ports[0].postMessage({ urls: STATIC_URLS });
+  }
+  if (type === 'SKIP_WAITING') {
+    self.skipWaiting();
   }
 });
