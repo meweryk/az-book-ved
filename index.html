@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="ru">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-  <title>Каталог Знаків</title>
+  <title>Каталог знаков</title>
   <link href="./vendor/bootstrap.min.css" rel="stylesheet"/>
   <link rel="stylesheet" href="./vendor/bootstrap-icons.min.css">
   <link rel="stylesheet" href="style.css">
@@ -19,31 +19,34 @@
         <a href="./sokol.png" class="navbar-logo-link">
           <img src="./sokol.png" alt="sokol" class="navbar-logo">
         </a>
-        <span class="navbar-title">Книга знаків</span>
+        <span class="navbar-title" data-i18n="app.name">Книга знаков</span>
       </div>
       <div class="navbar-right">
-        <button type="button" class="status-chip" id="offlineStatus" hidden title="Готовність до роботи без інтернету">
+        <div class="lang-switch" role="group" data-i18n-title="lang.switch" title="Язык интерфейса">
+          <button type="button" data-lang="ru">RU</button><button type="button" data-lang="uk">UA</button>
+        </div>
+        <button type="button" class="status-chip" id="offlineStatus" hidden>
           <i class="bi bi-cloud"></i><span class="status-text">Офлайн</span>
         </button>
-        <button type="button" class="install-btn" id="installBtn" hidden title="Встановити застосунок">
+        <button type="button" class="install-btn" id="installBtn" hidden data-i18n-title="off.install" title="Установить приложение">
           <i class="bi bi-download"></i>
         </button>
-      <button class="menu-toggle" id="menuToggle" aria-label="Меню">
+      <button class="menu-toggle" id="menuToggle" data-i18n-title="menu" aria-label="Меню">
         <i class="bi bi-list"></i>
       </button>
       </div>
     </div>
     <div class="nav-container" id="navContainer">
-      <button class="nav-btn" data-page="home">Головна</button>
-      <button class="nav-btn" data-page="analyze">Розбір слова</button>
-      <button class="nav-btn" data-page="search">Пошук за символом</button>
-      <button class="nav-btn" data-page="kolyada">Круголѣтъ Числобога</button>
-      <span class="nav-divider">Інші роботи</span>
-      <a href="https://meweryk.github.io/Wave-of-land/index.html" class="nav-link-external" target="_blank">Частоти планет</a>
-      <a href="https://meweryk.github.io/word-torsion/" class="nav-link-external" target="_blank">Торсійний контраст тексту</a>
-      <a href="https://meweryk.github.io/Wave-of-land/spectr.html" class="nav-link-external" target="_blank">Частоти тризвуків</a>
-      <a href="https://meweryk.github.io/midi/index.html" class="nav-link-external" target="_blank">Двоканальний генератор частот</a>
-      <a href="https://meweryk.github.io/atlas_Ledneva/" class="nav-link-external" target="_blank">Атлас акупунктури</a>
+      <button class="nav-btn" data-page="home" data-i18n="nav.home">Главная</button>
+      <button class="nav-btn" data-page="analyze" data-i18n="nav.analyze">Разбор слова</button>
+      <button class="nav-btn" data-page="search" data-i18n="nav.search">Поиск по символу</button>
+      <button class="nav-btn" data-page="kolyada" data-i18n="nav.kolyada">Круголѣтъ Числобога</button>
+      <span class="nav-divider" data-i18n="nav.other">Другие работы</span>
+      <a href="https://meweryk.github.io/Wave-of-land/index.html" class="nav-link-external" target="_blank" data-i18n="nav.planets">Частоты планет</a>
+      <a href="https://meweryk.github.io/word-torsion/" class="nav-link-external" target="_blank" data-i18n="nav.torsion">Торсионный контраст текста</a>
+      <a href="https://meweryk.github.io/Wave-of-land/spectr.html" class="nav-link-external" target="_blank" data-i18n="nav.triads">Частоты трезвучий</a>
+      <a href="https://meweryk.github.io/midi/index.html" class="nav-link-external" target="_blank" data-i18n="nav.generator">Двухканальный генератор частот</a>
+      <a href="https://meweryk.github.io/atlas_Ledneva/" class="nav-link-external" target="_blank" data-i18n="nav.atlas">Атлас акупунктуры</a>
     </div>
   </nav>
   
@@ -56,21 +59,21 @@
     <div id="homePage" class="page-container active-page">
       <!-- Кнопка для енергій на всю ширину -->
       <div class="energy-category-wrapper mb-2">
-        <button class="energy-category-btn btn-sm" onclick="selectCategory('energies', this)">Енергії</button>
+        <button class="energy-category-btn btn-sm" onclick="selectCategory('energies', this)" data-i18n="cat.energies">Энергии</button>
       </div>
       <div class="category-panel mb-3">
-        <button class="category-btn btn-sm" onclick="selectCategory('letters', this)">Літери</button>
-        <button class="category-btn btn-sm" onclick="selectCategory('izvody', this)">Ізводи</button>
-        <button class="category-btn btn-sm" onclick="selectCategory('sanskrit', this)">Санскріт</button>
-        <button class="category-btn btn-sm" onclick="selectCategory('numbers', this)">Числа</button>
-        <button class="category-btn btn-sm" onclick="selectCategory('runes', this)">Руни</button>
+        <button class="category-btn btn-sm" onclick="selectCategory('letters', this)" data-i18n="cat.letters">Буквы</button>
+        <button class="category-btn btn-sm" onclick="selectCategory('izvody', this)" data-i18n="cat.izvody">Изводы</button>
+        <button class="category-btn btn-sm" onclick="selectCategory('sanskrit', this)" data-i18n="cat.sanskrit">Санскрит</button>
+        <button class="category-btn btn-sm" onclick="selectCategory('numbers', this)" data-i18n="cat.numbers">Числа</button>
+        <button class="category-btn btn-sm" onclick="selectCategory('runes', this)" data-i18n="cat.runes">Руны</button>
       </div>
       <div id="symbolList"></div>
       <div id="mainSection"></div>
       <div id="output" style="display:none;"></div>
       <div class="mt-3">
-        <button class="btn btn-success btn-sm me-2" onclick="exportCSV()">Експорт у CSV</button>
-        <button id="importCsvBtn" class="btn btn-secondary btn-sm">Імпорт CSV</button>
+        <button class="btn btn-success btn-sm me-2" onclick="exportCSV()" data-i18n="home.exportCsv">Экспорт в CSV</button>
+        <button id="importCsvBtn" class="btn btn-secondary btn-sm" data-i18n="home.importCsv">Импорт CSV</button>
         <input type="file" id="csvFileInput" accept=".csv" style="display: none;">
       </div>
     </div>
@@ -79,20 +82,20 @@
     <div id="analyzePage" class="page-container">
       <div class="section">
         <div class="d-flex align-items-center mb-2">
-          <h4 class="mb-0">Розбір слова</h4>
-          <button id="symbolsToggle" class="btn btn-outline-primary symbols-toggle-btn btn-sm ms-2" onclick="toggleSymbolKeyboard()">Клавіатура</button>
+          <h4 class="mb-0" data-i18n="analyze.title">Разбор слова</h4>
+          <button id="symbolsToggle" class="btn btn-outline-primary symbols-toggle-btn btn-sm ms-2" onclick="toggleSymbolKeyboard()" data-i18n="analyze.keyboard">Клавиатура</button>
         </div>
         <div id="symbolKeyboard" class="symbol-keyboard"></div>
         <div class="input-group mb-2">
-          <input id="wordInput" type="text" placeholder="Введіть слово" class="form-control" />
-          <button class="btn btn-primary btn-sm" onclick="analyzeWord()">Відати</button>
+          <input id="wordInput" type="text" placeholder="Введите слово" data-i18n-placeholder="analyze.placeholder" class="form-control" />
+          <button class="btn btn-primary btn-sm" onclick="analyzeWord()" data-i18n="analyze.go">Ведать</button>
         </div>
         <ul class="nav nav-tabs analysis-tabs mb-3" id="analysisTabs">
           <li class="nav-item">
-            <a class="nav-link active" onclick="switchAnalysis('letters')">За літерами</a>
+            <a class="nav-link active" onclick="switchAnalysis('letters')" data-mode="letters" data-i18n="analyze.byLetters">По буквам</a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" onclick="switchAnalysis('numbers')">За числами</a>
+            <a class="nav-link" onclick="switchAnalysis('numbers')" data-mode="numbers" data-i18n="analyze.byNumbers">По числам</a>
           </li>
         </ul>
         <div id="wordAnalysis"></div>
@@ -102,11 +105,11 @@
     <!-- Сторінка Пошук за символом -->
     <div id="searchPage" class="page-container">
       <div class="section">
-        <h4>Пошук за символом</h4>
+        <h4 data-i18n="search.title">Поиск по символу</h4>
         <div class="input-group">
-          <input id="searchInput" type="text" class="form-control" placeholder="Введіть символ або властивість">
-          <button class="btn btn-primary btn-sm" onclick="searchSymbol()">Знайти</button>
-          <button class="btn btn-secondary btn-sm" onclick="clearSearch()">Очистити</button>
+          <input id="searchInput" type="text" class="form-control" placeholder="Введите символ или свойство" data-i18n-placeholder="search.placeholder">
+          <button class="btn btn-primary btn-sm" onclick="searchSymbol()" data-i18n="search.find">Найти</button>
+          <button class="btn btn-secondary btn-sm" onclick="clearSearch()" data-i18n="search.clear">Очистить</button>
         </div>
         <div id="searchResults" class="mt-3"></div>
       </div>
@@ -125,10 +128,11 @@
   </div>
 </footer>
 
-  <div id="noResultsAlert" class="no-results-alert">У базі немає відповідностей</div>
+  <div id="noResultsAlert" class="no-results-alert" data-i18n="search.none">В базе нет совпадений</div>
   <div id="toastMessage" class="toast-message"></div>
 
   <script src="./version.js"></script>
+  <script src="./i18n.js"></script>
   <script src="./vendor/bootstrap.bundle.min.js"></script>
 <script src="./script.js"></script>
 <script src="./offline.js"></script>

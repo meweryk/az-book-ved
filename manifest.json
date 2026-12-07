@@ -1,9 +1,9 @@
 {
   "id": "./index.html",
-  "name": "Книга Знаків",
+  "name": "Книга знаков",
   "short_name": "Знаки",
-  "description": "Каталог символів, літер, рун та ізводів",
-  "lang": "uk",
+  "description": "Каталог символов, букв, рун и изводов",
+  "lang": "ru",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

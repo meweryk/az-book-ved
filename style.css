@@ -812,3 +812,26 @@ strong {
 @media (max-width: 380px) {
   .status-chip .status-text { display: none; }
 }
+
+/* ===== Перемикач мови ===== */
+.lang-switch {
+  display: inline-flex;
+  border: 1px solid #a5d6a7;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.6);
+}
+.lang-switch button {
+  border: 0;
+  background: transparent;
+  color: #2c5e2e;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.lang-switch button.active {
+  background: #2c5e2e;
+  color: #fff;
+}
