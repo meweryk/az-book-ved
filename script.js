@@ -201,16 +201,16 @@ function analyzeByNumbers(word) {
     }
   }
   if (parts.length === 0) {
-    return "Немає даних про числа для літер у цьому слові";
+    return t('analyze.noNumbers');
   }
-  let result = `Розбір слова: ${word.toUpperCase()}\n\n`;
-  result += `Склад: ${validLetters.join('')}\n`;
-  result += `Обчислення: ${parts.join(' + ')} = <span class="sum-highlight">${total}</span>\n`;
+  let result = t('analyze.word', { w: word.toUpperCase() }) + '\n\n';
+  result += t('analyze.composition', { c: validLetters.join('') }) + '\n';
+  result += `${t('analyze.calc')} ${parts.join(' + ')} = <span class="sum-highlight">${total}</span>\n`;
   if (numberInterpretations[total]) {
     result += `<div class="interpretation">${total}: ${numberInterpretations[total]}</div>\n`;
   }
   if (total > 9) {
-    result += "\nЗведення до простого числа:\n";
+    result += '\n' + t('analyze.reduce') + '\n';
     const reduction = reduceToSingleDigit(total);
     for (const step of reduction.steps) {
       result += `\n${step.expression} = <span class="sum-highlight">${step.sum}</span>`;
@@ -218,7 +218,7 @@ function analyzeByNumbers(word) {
         result += `\n<div class="interpretation">${step.sum}: ${numberInterpretations[step.sum]}</div>`;
       }
     }
-    result += `\n\nПідсумкове число: <span class="sum-highlight">${reduction.final}</span>`;
+    result += `\n\n${t('analyze.final')} <span class="sum-highlight">${reduction.final}</span>`;
     if (numberInterpretations[reduction.final]) {
       result += `\n<div class="interpretation">${reduction.final}: ${numberInterpretations[reduction.final]}</div>`;
     }
@@ -233,9 +233,9 @@ function analyzeByLetters(word) {
     const symbolKey = Object.keys(letters).find(key => key.toLowerCase() === char);
     const info = symbolKey ? letters[symbolKey] : null;
     if (info) {
-      result.push(`${symbolKey}: ${info.свойства?.join(', ') || 'немає даних'}`);
+      result.push(`${symbolKey}: ${info.свойства?.join(', ') || t('analyze.noData')}`);
     } else {
-      result.push(`${char.toUpperCase()}: не знайдено`);
+      result.push(`${char.toUpperCase()}: ${t('analyze.notFound')}`);
     }
   }
   return result.join('\n');
@@ -286,7 +286,7 @@ function createSymbolKeyboard() {
   keyboard.innerHTML = '';
   const letters = db['letters'] || {};
   if (Object.keys(letters).length === 0) {
-    keyboard.innerHTML = '<p>Немає символів у базі</p>';
+    keyboard.innerHTML = `<p>${t('kb.empty')}</p>`;
     return;
   }
   const symbolData = Object.keys(letters).map(sym => ({
@@ -303,7 +303,7 @@ function createSymbolKeyboard() {
       const btn = document.createElement('button');
       btn.className = 'symbol-keyboard-btn';
       btn.textContent = item.symbol;
-      btn.title = `Номер: ${item.number}`;
+      btn.title = t('field.numberTitle', { n: item.number });
       btn.onclick = () => {
         const wordInput = document.getElementById('wordInput');
         wordInput.value += item.symbol;
@@ -324,7 +324,7 @@ function createSymbolKeyboard() {
   delRowDiv.appendChild(backspaceBtn);
   const spaceBtn = document.createElement('button');
   spaceBtn.className = 'btn btn-secondary symbol-keyboard-btn special-btn';
-  spaceBtn.textContent = 'Пробіл';
+  spaceBtn.textContent = t('kb.space');
   spaceBtn.style.width = '80px';
   spaceBtn.onclick = () => {
     const wordInput = document.getElementById('wordInput');
@@ -333,7 +333,7 @@ function createSymbolKeyboard() {
   delRowDiv.appendChild(spaceBtn);
   const clearBtn = document.createElement('button');
   clearBtn.className = 'btn btn-warning symbol-keyboard-btn special-btn';
-  clearBtn.textContent = 'Очистити';
+  clearBtn.textContent = t('kb.clear');
   clearBtn.style.width = '80px';
   clearBtn.onclick = () => {
     document.getElementById('wordInput').value = '';
@@ -363,7 +363,7 @@ function selectCategory(cat, btn) {
   const symbols = db[cat] ? Object.keys(db[cat]).filter(k => k) : [];
   if (symbols.length > 0) {
     const title = document.createElement('div');
-    title.innerHTML = '<strong>Символи:</strong>';
+    title.innerHTML = `<strong>${t('home.symbols')}</strong>`;
     symbolListContainer.appendChild(title);
     if (cat === 'letters') {
       const symbolData = symbols.map(sym => ({
@@ -382,7 +382,7 @@ function selectCategory(cat, btn) {
           const btn = document.createElement('span');
           btn.className = 'symbol-btn';
           btn.textContent = item.symbol;
-          btn.title = `Номер: ${item.number}`;
+          btn.title = t('field.numberTitle', { n: item.number });
           btn.onclick = () => {
             if (currentSymbolInput) {
               currentSymbolInput.value = item.symbol;
@@ -418,29 +418,29 @@ function selectCategory(cat, btn) {
       symbolListContainer.appendChild(rowDiv);
     }
   } else {
-    symbolListContainer.textContent = 'Немає символів у категорії.';
+    symbolListContainer.textContent = t('home.noSymbols');
   }
   const form = document.createElement('div');
   form.className = 'section';
   const symbol = document.createElement('input');
-  symbol.placeholder = 'Символ';
+  symbol.placeholder = t('field.symbol');
   symbol.className = 'form-control mb-2';
   currentSymbolInput = symbol;
   const number = document.createElement('input');
-  number.placeholder = 'Порядковий номер';
+  number.placeholder = t('field.number');
   number.className = 'form-control mb-2';
   const value = document.createElement('input');
-  value.placeholder = 'Число';
+  value.placeholder = t('field.value');
   value.className = 'form-control mb-2';
   const pron = document.createElement('input');
-  pron.placeholder = 'Вимова';
+  pron.placeholder = t('field.pron');
   pron.className = 'form-control mb-2';
   const trans = document.createElement('input');
-  trans.placeholder = 'Транскрипція';
+  trans.placeholder = t('field.trans');
   trans.className = 'form-control mb-2';
   const properties = document.createElement('div');
   const propInput = document.createElement('input');
-  propInput.placeholder = 'Додати властивість';
+  propInput.placeholder = t('field.addProp');
   propInput.className = 'form-control d-inline-block w-75';
   const addPropBtn = document.createElement('button');
   addPropBtn.innerText = '+';
@@ -455,7 +455,7 @@ function selectCategory(cat, btn) {
     propInput.value = '';
   };
   const renderProps = () => {
-    properties.innerHTML = '<strong>Властивості:</strong><ul>' + props.map(p => `<li>${p}</li>`).join('') + '</ul>';
+    properties.innerHTML = `<strong>${t('field.props')}</strong><ul>` + props.map(p => `<li>${p}</li>`).join('') + '</ul>';
   };
   const row = document.createElement('div');
   row.className = 'property-input';
@@ -463,7 +463,7 @@ function selectCategory(cat, btn) {
   const btnRow = document.createElement('div');
   btnRow.className = 'btn-row';
   const submit = document.createElement('button');
-  submit.innerText = 'Зберегти';
+  submit.innerText = t('btn.save');
   submit.className = 'btn btn-success btn-sm';
   submit.onclick = () => {
     let sym = symbol.value.trim();
@@ -491,7 +491,7 @@ function selectCategory(cat, btn) {
     selectCategory(cat, btn);
   };
   const delBtn = document.createElement('button');
-  delBtn.innerText = 'Видалити';
+  delBtn.innerText = t('btn.delete');
   delBtn.className = 'btn btn-danger btn-sm';
   delBtn.onclick = () => {
     const sym = symbol.value.trim();
@@ -547,7 +547,7 @@ function showOutput(data) {
 }
 
 function exportCSV() {
-  const rows = [["Категорія", "Символ", "Номер", "Число", "Вимова", "Транскрипція", "Властивості"]];
+  const rows = [t('csv.header')];
   for (const [cat, items] of Object.entries(db)) {
     for (const [key, data] of Object.entries(items)) {
       rows.push([
@@ -566,7 +566,7 @@ function exportCSV() {
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
-  showToast("Експорт завершено");
+  showToast(t('csv.exported'));
 }
 
 function importCSV(file) {
@@ -598,7 +598,7 @@ function importCSV(file) {
       };
     }
     saveDB();
-    alert("CSV імпортовано успішно");
+    alert(t('csv.imported'));
   };
   reader.readAsText(file);
 }
@@ -654,7 +654,7 @@ function searchSymbol() {
       resultDiv.className = 'search-result-item';
       
       const symbolDisplay = item.symbol;
-      const categoryDisplay = item.category;
+      const categoryDisplay = t('cat.' + item.category);
       
       function highlightText(text, searchTerm) {
         const regex = new RegExp(`(${searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
@@ -663,7 +663,7 @@ function searchSymbol() {
       
       if (item.matchType === 'symbol') {
         const highlightedSymbol = highlightText(symbolDisplay, searchInput);
-        const propertiesHtml = item.data.свойства?.join(', ') || 'немає властивостей';
+        const propertiesHtml = item.data.свойства?.join(', ') || t('search.noProps');
         resultDiv.innerHTML = `<strong>${highlightedSymbol}</strong> <span class="text-muted">(${categoryDisplay})</span>: ${propertiesHtml}`;
       } else {
         const allProperties = item.data.свойства || [];
@@ -790,7 +790,7 @@ async function initDatabase() {
       console.log('sings.json завантажено, кількість літер:', Object.keys(baseData.letters || {}).length);
       mergeWithBase(baseData);
       appStorage.setItem('appVersion', APP_VERSION);
-      showToast('Базу даних оновлено');
+      showToast(t('db.updated'));
     } catch (err) {
       console.error('Помилка завантаження sings.json', err);
     }
@@ -854,6 +854,7 @@ async function loadKolyadaCalendar() {
     
     // Вставляємо в контейнер
     container.innerHTML = bodyContent;
+    if (window.i18n) i18n.apply(container);
     
     // Динамічно підключаємо CSS (якщо ще не підключено)
     if (!document.querySelector('link[href="./kolyadaDar.css"]')) {
@@ -889,7 +890,7 @@ async function loadKolyadaCalendar() {
     kolyadaLoaded = true;
   } catch (error) {
     console.error('Помилка завантаження календаря:', error);
-    container.innerHTML = '<div class="alert alert-danger m-3">Помилка завантаження календаря "Круголѣтъ Числобога"</div>';
+    container.innerHTML = `<div class="alert alert-danger m-3">${t('kolyada.loadError')}</div>`;
   }
 }
 
@@ -912,4 +913,23 @@ document.addEventListener('DOMContentLoaded', async () => {
   
   await initDatabase();
   switchPage('home');
+});
+// Перемикання мови: перемальовуємо те, що збудовано з JS
+document.addEventListener('langchange', () => {
+  if (activeCategory && activeButton) {
+    const cat = activeCategory;
+    activeCategory = null;
+    selectCategory(cat, activeButton);
+  }
+  if (symbolKeyboardVisible) createSymbolKeyboard();
+  const word = document.getElementById('wordInput').value.trim().toLowerCase();
+  if (word && document.getElementById('wordAnalysis').innerHTML) {
+    document.getElementById('wordAnalysis').innerHTML =
+      currentAnalysisMode === 'numbers' ? analyzeByNumbers(word) : analyzeByLetters(word);
+  }
+  if (document.getElementById('searchInput').value.trim() && document.getElementById('searchResults').innerHTML) {
+    searchSymbol();
+  }
+  const kolyada = document.getElementById('kolyadaPage');
+  if (kolyada && kolyada.innerHTML) i18n.apply(kolyada);
 });

@@ -75,16 +75,16 @@
     if (downloading) return;
     const { total, cached, missing } = lastStatus;
     if (!navigator.onLine) {
-      setChip('is-offline', missing.length ? `Немає мережі · ${cached}/${total}` : 'Немає мережі',
+      setChip('is-offline', missing.length ? `${t('off.noNet')} · ${cached}/${total}` : t('off.noNet'),
         missing.length
-          ? `Немає підключення. На пристрої ${cached} з ${total} файлів, частина розділів може не відкритися.`
-          : 'Немає підключення. Усе збережено на пристрої, застосунок працює.');
+          ? t('off.noNetPartial', { c: cached, t: total })
+          : t('off.noNetAll'));
       return;
     }
     if (total && missing.length === 0) {
-      setChip('is-ready', 'Офлайн', 'Усе збережено на пристрої: застосунок працює без інтернету');
+      setChip('is-ready', t('off.ready'), t('off.readyTitle'));
     } else if (total) {
-      setChip('is-partial', `${cached}/${total}`, 'Не все збережено для роботи без інтернету. Натисніть, щоб завантажити');
+      setChip('is-partial', `${cached}/${total}`, t('off.partialTitle'));
     }
   }
 
@@ -97,15 +97,15 @@
     const cacheName = names.filter(n => n.startsWith('az-book-static-')).sort().pop() || 'az-book-static-extra';
     const cache = await caches.open(cacheName);
     let done = 0, failed = 0;
-    setChip('is-busy', `0/${missing.length}`, 'Завантажую для офлайну…');
+    setChip('is-busy', `0/${missing.length}`, t('off.downloading'));
     for (const u of missing) {
       await cache.add(abs(u)).then(() => { done++; }).catch(() => { failed++; });
-      setChip('is-busy', `${done + failed}/${missing.length}`, 'Завантажую для офлайну…');
+      setChip('is-busy', `${done + failed}/${missing.length}`, t('off.downloading'));
     }
     downloading = false;
     await checkStatus();
     if (failed) {
-      alert(`Завантажено ${done} з ${missing.length} файлів. ${failed} не вдалося завантажити.`);
+      alert(t('off.downloadFailed', { d: done, m: missing.length, f: failed }));
     }
   }
 
@@ -117,16 +117,17 @@
         return;
       }
       if (lastStatus.missing.length) {
-        if (confirm(`Для роботи без інтернету бракує ${lastStatus.missing.length} файлів.\n\nЗавантажити зараз?`)) {
+        if (confirm(t('off.askDownload', { n: lastStatus.missing.length }))) {
           downloadMissing();
         }
       } else if (lastStatus.total) {
-        alert(`Усе збережено на пристрої (${lastStatus.total} файлів).\nЗастосунок працює без інтернету.\n\nВаші зміни в базі знаків зберігаються лише в цьому браузері.`);
+        alert(t('off.allSaved', { n: lastStatus.total }));
       }
     });
   }
 
   window.addEventListener('online', render);
+  document.addEventListener('langchange', render);
   window.addEventListener('offline', render);
 
   // Просимо браузер не видаляти дані при нестачі місця
@@ -171,7 +172,7 @@
         window.location.reload();
       });
 
-      setChip('is-busy', 'Офлайн…', 'Перевіряю, що збережено на пристрої');
+      setChip('is-busy', t('off.checking'), t('off.checkingTitle'));
       navigator.serviceWorker.ready.then(() => {
         checkStatus();
         // Перший візит: SW ще завантажує файли — перевіряємо повторно
@@ -192,8 +193,8 @@
     const next = answer && answer.version;
     const cur = self.APP_VERSION ? `v${self.APP_VERSION}` : '';
     const text = next && cur && next !== cur
-      ? `Доступна нова версія: ${next} (у вас ${cur}). Оновити зараз?`
-      : 'Доступна нова версія застосунку. Оновити зараз?';
+      ? t('off.updateTo', { next, cur })
+      : t('off.update');
     if (confirm(text)) worker.postMessage({ type: 'SKIP_WAITING' });
   }
 
@@ -221,7 +222,7 @@
       deferredPrompt = null;
       installBtn.hidden = true;
     } else if (isIOS) {
-      alert('Щоб встановити «Книгу знаків» на iPhone або iPad:\n1. Натисніть «Поділитися» внизу Safari.\n2. Оберіть «На екран Додому».');
+      alert(t('off.iosInstall'));
     }
   });
 })();

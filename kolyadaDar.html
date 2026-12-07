@@ -1,32 +1,32 @@
 <div class="kolyada-slavic-title">
     <span class="sun-icon">☀</span> КОЛЯДИ ДАРЪ · КРУГОЛЕТ ЧИСЛОБОГА <span class="moon-icon">☾</span>
-    <div class="kolyada-subtitle">Складено за міфами, легендами та відомостями з мережі інтернет</div>
+    <div class="kolyada-subtitle" data-i18n="kolyada.subtitle">Составлено по мифам, легендам и сведениям из сети интернет</div>
 </div>
 <div class="kolyada-card" id="kolyadaCard" style="position: relative;">
     
         <!-- Іконка налаштувань (ВГОРІ ПРАВОРУЧ) -->
     <div class="kolyada-settings-icon" id="kolyadaSettingsIcon">⚙️</div>
     <div class="kolyada-settings-panel" id="kolyadaSettingsPanel">
-        <div style="color:#8b7355; text-align:center;">⚙️ НАЛАШТУВАННЯ</div>
-        <h4>📅 ПОЧАТОК ЦИКЛУ (Коло Життя 144 літа)</h4>
+        <div style="color:#8b7355; text-align:center;" data-i18n="kolyada.settings">⚙️ НАСТРОЙКИ</div>
+        <h4 data-i18n="kolyada.cycleStart">📅 НАЧАЛО ЦИКЛА (Круг Жизни 144 лета)</h4>
         <div class="kolyada-row">
-            <input type="number" id="kolyadaStartYear" placeholder="Рік" value="2012">
-            <input type="number" id="kolyadaStartMonth" placeholder="Міс" min="1" max="12" value="9">
-            <input type="number" id="kolyadaStartDay" placeholder="День" min="1" max="31" value="21">
+            <input type="number" id="kolyadaStartYear" placeholder="Год" data-i18n-placeholder="kolyada.ph.year" value="2012">
+            <input type="number" id="kolyadaStartMonth" placeholder="Мес" data-i18n-placeholder="kolyada.ph.month" min="1" max="12" value="9">
+            <input type="number" id="kolyadaStartDay" placeholder="День" data-i18n-placeholder="kolyada.ph.day" min="1" max="31" value="21">
         </div>
         <div class="kolyada-row">
-            <input type="number" id="kolyadaStartHour" placeholder="Год" min="0" max="23" value="19">
-            <input type="number" id="kolyadaStartMinute" placeholder="Хв" min="0" max="59" value="0">
+            <input type="number" id="kolyadaStartHour" placeholder="Час" data-i18n-placeholder="kolyada.ph.hour" min="0" max="23" value="19">
+            <input type="number" id="kolyadaStartMinute" placeholder="Мин" data-i18n-placeholder="kolyada.ph.minute" min="0" max="59" value="0">
         </div>
-        <h4>🏷️ НАЗВИ РОКІВ (16-річний цикл)</h4>
+        <h4 data-i18n="kolyada.yearNames">🏷️ НАЗВАНИЯ ЛЕТ (16-летний цикл)</h4>
         <select id="kolyadaVersionSelect">
-            <option value="hinevych">Версія Хіневича</option>
-            <option value="alternative">Альтернативна</option>
-            <option value="vedic">Ведична (Чертоги)</option>
-            <option value="daariy">Даарійська</option>
+            <option value="hinevych" data-i18n="kolyada.v.hinevych">Версия Хиневича</option>
+            <option value="alternative" data-i18n="kolyada.v.alternative">Альтернативная</option>
+            <option value="vedic" data-i18n="kolyada.v.vedic">Ведическая (Чертоги)</option>
+            <option value="daariy" data-i18n="kolyada.v.daariy">Даарийская</option>
         </select>
-        <button id="kolyadaSaveSettings">💾 ЗБЕРЕГТИ</button>
-        <button id="kolyadaCloseSettings">❌ ЗАКРИТИ</button>
+        <button id="kolyadaSaveSettings" data-i18n="kolyada.save">💾 СОХРАНИТЬ</button>
+        <button id="kolyadaCloseSettings" data-i18n="kolyada.close">❌ ЗАКРЫТЬ</button>
     </div>
     
     <!-- СЛОВ'ЯНСЬКИЙ БЛОК -->
@@ -35,15 +35,15 @@
         <div class="kolyada-time-row">
             <div class="kolyada-time-block">
                 <div class="kolyada-time-value" id="kolyadaSHour">--</div>
-                <div class="kolyada-time-label">ГОДИНА</div>
+                <div class="kolyada-time-label" data-i18n="kolyada.hour">ЧАС</div>
             </div>
             <div class="kolyada-time-block">
                 <div class="kolyada-time-value" id="kolyadaSPart">---</div>
-                <div class="kolyada-time-label">ЧАСТИНА</div>
+                <div class="kolyada-time-label" data-i18n="kolyada.part">ЧАСТЬ</div>
             </div>
             <div class="kolyada-time-block">
                 <div class="kolyada-time-value" id="kolyadaSSig">---</div>
-                <div class="kolyada-time-label">СИГ</div>
+                <div class="kolyada-time-label" data-i18n="kolyada.sig">СИГ</div>
             </div>
         </div>
         
@@ -51,15 +51,15 @@
     <div class="kolyada-grid">
         <div class="kolyada-item">
             <div class="kolyada-value" id="kolyadaSYear">----</div>
-            <div class="kolyada-hint">ЛѢТО</div>
+            <div class="kolyada-hint" data-i18n="kolyada.year">ЛѢТО</div>
         </div>
         <div class="kolyada-item">
             <div class="kolyada-value" id="kolyadaSMonth">----</div>
-            <div class="kolyada-hint">МѢСЯЦЬ (№<span id="kolyadaMonthNum">-</span>)</div>
+            <div class="kolyada-hint"><span data-i18n="kolyada.month">МѢСЯЦЪ</span> (№<span id="kolyadaMonthNum">-</span>)</div>
         </div>
         <div class="kolyada-item">
             <div class="kolyada-value" id="kolyadaSDay">--</div>
-            <div class="kolyada-hint">ДЕНЬ</div>
+            <div class="kolyada-hint" data-i18n="kolyada.day">ДЕНЬ</div>
         </div>
     </div>
         
@@ -79,7 +79,7 @@
         </div>
         
         <div class="kolyada-footer">
-            <div><span id="kolyadaDayStartLabel">✦ ПОЧАТОК ДОБИ О 19:00 ✦</span>
+            <div><span id="kolyadaDayStartLabel">✦ 19:00 ✦</span>
             <span id="kolyadaYearName">------</span></div>
             <div><span id="kolyadaElementInfo"></span></div>
         </div>
@@ -87,68 +87,41 @@
 
     <!-- ГРИГОРІАНСЬКИЙ БЛОК -->
     <div class="kolyada-modern">
-        <div class="kolyada-label">ГРИГОРІАНСЬКИЙ ЧАС (МІСЦЕВИЙ)</div>
+        <div class="kolyada-label" data-i18n="kolyada.gregorian">ГРИГОРИАНСКОЕ ВРЕМЯ (МЕСТНОЕ)</div>
         <div class="kolyada-time" id="kolyadaModernTime">--:--:--</div>
         <div class="kolyada-date" id="kolyadaModernDate">----</div>
-        <div class="kolyada-sync-status" id="kolyadaSyncStatus">✓ Час пристрою</div>
+        <div class="kolyada-sync-status" id="kolyadaSyncStatus" data-i18n="kolyada.deviceTime">✓ Время устройства</div>
     </div>
 
     <!-- КОНВЕРТЕР -->
     <div class="kolyada-converter">
-        <div class="kolyada-converter-title">📅 КОНВЕРТЕР ГРИГОРІАНСЬКОЇ ДАТИ В СЛОВ'ЯНСЬКУ</div>
+        <div class="kolyada-converter-title" data-i18n="kolyada.converter">📅 ПЕРЕВОД ГРИГОРИАНСКОЙ ДАТЫ В СЛАВЯНСКУЮ</div>
         <div class="kolyada-converter-inputs">
-            <input type="number" id="kolyadaConvYear" placeholder="Рік" value="2012">
+            <input type="number" id="kolyadaConvYear" placeholder="Год" data-i18n-placeholder="kolyada.ph.year" value="2012">
             <select id="kolyadaConvMonth">
-                <option value="1">Січень</option>
-                <option value="2">Лютий</option>
-                <option value="3">Березень</option>
-                <option value="4">Квітень</option>
-                <option value="5">Травень</option>
-                <option value="6">Червень</option>
-                <option value="7">Липень</option>
-                <option value="8">Серпень</option>
-                <option value="9" selected>Вересень</option>
-                <option value="10">Жовтень</option>
-                <option value="11">Листопад</option>
-                <option value="12">Грудень</option>
+                <option value="1" data-i18n-month="0">Январь</option>
+                <option value="2" data-i18n-month="1">Февраль</option>
+                <option value="3" data-i18n-month="2">Март</option>
+                <option value="4" data-i18n-month="3">Апрель</option>
+                <option value="5" data-i18n-month="4">Май</option>
+                <option value="6" data-i18n-month="5">Июнь</option>
+                <option value="7" data-i18n-month="6">Июль</option>
+                <option value="8" data-i18n-month="7">Август</option>
+                <option value="9" selected data-i18n-month="8">Сентябрь</option>
+                <option value="10" data-i18n-month="9">Октябрь</option>
+                <option value="11" data-i18n-month="10">Ноябрь</option>
+                <option value="12" data-i18n-month="11">Декабрь</option>
             </select>
-            <input type="number" id="kolyadaConvDay" placeholder="День" value="22" min="1" max="31">
-            <input type="number" id="kolyadaConvHour" placeholder="Год" value="19" min="0" max="23">
-            <input type="number" id="kolyadaConvMinute" placeholder="Хв" value="00" min="0" max="59">
+            <input type="number" id="kolyadaConvDay" placeholder="День" data-i18n-placeholder="kolyada.ph.day" value="22" min="1" max="31">
+            <input type="number" id="kolyadaConvHour" placeholder="Час" data-i18n-placeholder="kolyada.ph.hour" value="19" min="0" max="23">
+            <input type="number" id="kolyadaConvMinute" placeholder="Мин" data-i18n-placeholder="kolyada.ph.minute" value="00" min="0" max="59">
         </div>
         <div style="text-align:center">
-            <button id="kolyadaConvertBtn">🔄 ПЕРЕРАХ.</button>
-            <button id="kolyadaSetCurrentBtn">📅 ПОТОЧНИЙ</button>
+            <button id="kolyadaConvertBtn" data-i18n="kolyada.convert">🔄 ПЕРЕСЧИТАТЬ</button>
+            <button id="kolyadaSetCurrentBtn" data-i18n="kolyada.current">📅 ТЕКУЩАЯ</button>
         </div>
         <div class="kolyada-converter-result" id="kolyadaConverterResult">
             <div id="kolyadaConvResultText"></div>
         </div>
-    </div>
-</div>
-
-<!-- Обгортка для відносного позиціонування іконки -->
-<div style="position: relative;">
-    <div class="kolyada-settings-icon" id="kolyadaSettingsIcon">⚙️</div>
-    <div class="kolyada-settings-panel" id="kolyadaSettingsPanel">
-        <div style="color:#ffdfaa; text-align:center;">⚙️ НАЛАШТУВАННЯ</div>
-        <h4>📅 ПОЧАТОК ЦИКЛУ (Коло Життя)</h4>
-        <div class="kolyada-row">
-            <input type="number" id="kolyadaStartYear" placeholder="Рік" value="2012">
-            <input type="number" id="kolyadaStartMonth" placeholder="Міс" min="1" max="12" value="9">
-            <input type="number" id="kolyadaStartDay" placeholder="День" min="1" max="31" value="21">
-        </div>
-        <div class="kolyada-row">
-            <input type="number" id="kolyadaStartHour" placeholder="Год" min="0" max="23" value="19">
-            <input type="number" id="kolyadaStartMinute" placeholder="Хв" min="0" max="59" value="0">
-        </div>
-        <h4>🏷️ НАЗВИ РОКІВ (16-річний цикл)</h4>
-        <select id="kolyadaVersionSelect">
-            <option value="hinevych">Версія Хіневича</option>
-            <option value="alternative">Альтернативна</option>
-            <option value="vedic">Ведична (Чертоги)</option>
-            <option value="daariy">Даарійська</option>
-        </select>
-        <button id="kolyadaSaveSettings">💾 ЗБЕРЕГТИ</button>
-        <button id="kolyadaCloseSettings">❌ ЗАКРИТИ</button>
     </div>
 </div>

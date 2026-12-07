@@ -23,6 +23,7 @@ const STATIC_URLS = [
   './index.html',
   './manifest.json',
   './version.js',
+  './i18n.js',
   './style.css',
   './script.js',
   './offline.js',

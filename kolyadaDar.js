@@ -281,7 +281,7 @@ function toSlavic(date) {
     const chertog = getChertog(monthIdx, slavicDay);
     let chertogDescription = "";
     if (chertog) {
-        chertogDescription = `✦ ЧЕРТОГ ${chertog.name.toUpperCase()} (покровитель ${chertog.god}) ✦\n🌳 Священне дерево: ${chertog.tree}\n📅 Період: ${chertog.period_start.month} ${chertog.period_start.day} - ${chertog.period_end.month} ${chertog.period_end.day}\n${chertog.description}`;
+        chertogDescription = `✦ ${t('kolyada.chertog')} ${chertog.name.toUpperCase()} (${t('kolyada.patron')} ${chertog.god}) ✦\n🌳 ${t('kolyada.tree')}: ${chertog.tree}\n📅 ${t('kolyada.period')}: ${chertog.period_start.month} ${chertog.period_start.day} - ${chertog.period_end.month} ${chertog.period_end.day}\n${chertog.description}`;
     }
     
     // Визначення Залу
@@ -290,7 +290,7 @@ function toSlavic(date) {
     if (chertog) {
         hall = getHall(slavicDay);
         if (hall) {
-            hallDescription = `✦ ЗАЛ ${hall.index}: ${hall.name} ✦\n${hall.description}`;
+            hallDescription = `✦ ${t('kolyada.hall')} ${hall.index}: ${hall.name} ✦\n${hall.description}`;
         }
     }
     
@@ -371,7 +371,7 @@ async function syncTime() {
     exactLocalMs = null;
     const syncStatus = document.getElementById('kolyadaSyncStatus');
     if (syncStatus) {
-        syncStatus.innerHTML = '✓ Час пристрою';
+        syncStatus.innerHTML = t('kolyada.deviceTime');
         syncStatus.style.color = '#6b8c5c';
     }
 }
@@ -393,10 +393,10 @@ function updateUI() {
     const modernTimeEl = document.getElementById('kolyadaModernTime');
     const modernDateEl = document.getElementById('kolyadaModernDate');
     if (modernTimeEl) {
-        modernTimeEl.innerText = now.toLocaleTimeString('uk-UA', { hour12: false });
+        modernTimeEl.innerText = now.toLocaleTimeString(i18n.locale, { hour12: false });
     }
     if (modernDateEl) {
-        modernDateEl.innerHTML = now.toLocaleDateString('uk-UA', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        modernDateEl.innerHTML = now.toLocaleDateString(i18n.locale, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
     }
     
     const s = toSlavic(now);
@@ -418,7 +418,7 @@ function updateUI() {
         sHourName: s.hourName,
         hourDesc: s.hourDescription,
         yearName: `✧ ${s.yearName} ✧`,
-        elementInfo: `СТИХІЯ:<span style="color: ${s.elementHex}; text-shadow: 1px 1px 0 rgba(0,0,0,0.7);">${s.elementName} (${s.elementColor}) — ${s.elementMeaning}</span>`
+        elementInfo: `${t('kolyada.element')}: <span style="color: ${s.elementHex}; text-shadow: 1px 1px 0 rgba(0,0,0,0.7);">${s.elementName} (${s.elementColor}) — ${s.elementMeaning}</span>`
     };
     
     for (const [id, value] of Object.entries(elements)) {
@@ -440,7 +440,7 @@ function updateUI() {
     const startTimeStr = `${startHour.toString().padStart(2, '0')}:${startMinute.toString().padStart(2, '0')}`;
     const dayStartLabel = document.getElementById('kolyadaDayStartLabel');
     if (dayStartLabel) {
-        dayStartLabel.innerHTML = `✦ ПОЧАТОК ДОБИ О ${startTimeStr} ✦`;
+        dayStartLabel.innerHTML = t('kolyada.dayStart', { t: startTimeStr });
     }
 }
 
@@ -457,7 +457,7 @@ function showConverterResult() {
     const inputDate = new Date(year, month, day, hour, minute, 0);
     if (isNaN(inputDate.getTime())) {
         const resultText = document.getElementById('kolyadaConvResultText');
-        if (resultText) resultText.innerHTML = '❌ Невірна дата!';
+        if (resultText) resultText.innerHTML = t('kolyada.badDate');
         const converterResult = document.getElementById('kolyadaConverterResult');
         if (converterResult) converterResult.classList.add('show');
         return;
@@ -470,9 +470,9 @@ function showConverterResult() {
     if (s.chertog) {
         chertogHtml = `
             <div style="border-top:1px solid #c4a35a; margin:0.4rem 0;"></div>
-            <div><strong>ЧЕРТОГ:</strong> ${s.chertog.name} (покровитель ${s.chertog.god})</div>
-            <div><strong>🌳 Священне дерево:</strong> ${s.chertog.tree}</div>
-            <div><strong>📅 Період:</strong> ${s.chertog.period_start.month} ${s.chertog.period_start.day} - ${s.chertog.period_end.month} ${s.chertog.period_end.day}</div>
+            <div><strong>${t('kolyada.chertog')}:</strong> ${s.chertog.name} (${t('kolyada.patron')} ${s.chertog.god})</div>
+            <div><strong>🌳 ${t('kolyada.tree')}:</strong> ${s.chertog.tree}</div>
+            <div><strong>📅 ${t('kolyada.period')}:</strong> ${s.chertog.period_start.month} ${s.chertog.period_start.day} - ${s.chertog.period_end.month} ${s.chertog.period_end.day}</div>
             <div><em>${s.chertog.description}</em></div>
         `;
     }
@@ -481,24 +481,24 @@ function showConverterResult() {
     if (s.hall) {
         hallHtml = `
             <div style="border-top:1px solid #c4a35a; margin:0.4rem 0;"></div>
-            <div><strong>ЗАЛ:</strong> ${s.hall.index}. ${s.hall.name}</div>
+            <div><strong>${t('kolyada.hall')}:</strong> ${s.hall.index}. ${s.hall.name}</div>
             <div><em>${s.hall.description}</em></div>
         `;
     }
     
     const resultHtml = `
-        <div style="font-size:0.9rem; margin-bottom:0.4rem;">📅 ${inputDate.toLocaleDateString('uk-UA')} ${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}</div>
+        <div style="font-size:0.9rem; margin-bottom:0.4rem;">📅 ${inputDate.toLocaleDateString(i18n.locale)} ${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}</div>
         <div style="border-top:1px solid #c4a35a; margin:0.4rem 0;"></div>
-        <div><strong>ЛѢТО:</strong> ${s.year} (${s.yearName})</div>
-        <div><strong>МѢСЯЦЬ:</strong> ${s.month} — ${s.monthDescription}</div>
-        <div><strong>ДЕНЬ:</strong> ${s.day}</div>
-        <div><strong>ДЕНЬ НЕДІЛІ:</strong> ${s.weekday} — ${s.weekdayDescription}</div>
-        <div><strong>ГОДИНА:</strong> ${s.hour} (${s.hourName}) — ${s.hourDescription}</div>
-        <div><strong>ЧАСТИНА:</strong> ${s.part} / 144 · <strong>СИГ:</strong> ${s.sig} / 144</div>
+        <div><strong>${t('kolyada.year')}:</strong> ${s.year} (${s.yearName})</div>
+        <div><strong>${t('kolyada.month')}:</strong> ${s.month} — ${s.monthDescription}</div>
+        <div><strong>${t('kolyada.day')}:</strong> ${s.day}</div>
+        <div><strong>${t('kolyada.weekday')}:</strong> ${s.weekday} — ${s.weekdayDescription}</div>
+        <div><strong>${t('kolyada.hour')}:</strong> ${s.hour} (${s.hourName}) — ${s.hourDescription}</div>
+        <div><strong>${t('kolyada.part')}:</strong> ${s.part} / 144 · <strong>${t('kolyada.sig')}:</strong> ${s.sig} / 144</div>
         ${chertogHtml}
         ${hallHtml}
         <div style="border-top:1px solid #c4a35a; margin:0.4rem 0;"></div>
-        <div><strong>СТИХІЯ:</strong> <span style="color: ${s.elementHex}; text-shadow: 1px 1px 0 rgba(0,0,0,0.7);">${s.elementName} (${s.elementColor}) — ${s.elementMeaning}</span></div>
+        <div><strong>${t('kolyada.element')}:</strong> <span style="color: ${s.elementHex}; text-shadow: 1px 1px 0 rgba(0,0,0,0.7);">${s.elementName} (${s.elementColor}) — ${s.elementMeaning}</span></div>
         <div style="width:100%; height:16px; background:${s.elementHex}; border-radius:8px; margin-top:0.4rem;"></div>
     `;
     
@@ -558,3 +558,12 @@ window.initKolyadaDar = async function() {
         settingsIcon.onclick = () => settingsPanel.classList.toggle('show');
     }
 };
+// Перемикання мови: перераховуємо результат конвертера, якщо він показаний
+document.addEventListener('langchange', () => {
+    const resultText = document.getElementById('kolyadaConvResultText');
+    if (resultText && resultText.innerHTML.trim()) showConverterResult();
+    if (KOLYADA_DATA) {
+        syncTime();
+        updateUI();
+    }
+});
