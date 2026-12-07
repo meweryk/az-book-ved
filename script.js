@@ -493,11 +493,11 @@ function selectCategory(cat, btn) {
   const delBtn = document.createElement('button');
   delBtn.innerText = t('btn.delete');
   delBtn.className = 'btn btn-danger btn-sm';
-  delBtn.onclick = () => {
+  delBtn.onclick = async () => {
     const sym = symbol.value.trim();
     if (sym) {
       const existing = findSymbolIgnoreCase(cat, sym);
-      if (existing) {
+      if (existing && await znakiConfirm(t('symbol.deleteAsk', { s: existing.key }), { ok: t('symbol.deleteBtn'), danger: true })) {
         delete db[cat][existing.key];
         saveDB();
         symbol.value = number.value = value.value = pron.value = trans.value = '';

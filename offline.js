@@ -117,9 +117,9 @@
         return;
       }
       if (lastStatus.missing.length) {
-        if (confirm(t('off.askDownload', { n: lastStatus.missing.length }))) {
-          downloadMissing();
-        }
+        window.znakiConfirm(t('off.askDownload', { n: lastStatus.missing.length })).then(ok => {
+          if (ok) downloadMissing();
+        });
       } else if (lastStatus.total) {
         alert(t('off.allSaved', { n: lastStatus.total }));
       }
@@ -195,7 +195,7 @@
     const text = next && cur && next !== cur
       ? t('off.updateTo', { next, cur })
       : t('off.update');
-    if (confirm(text)) worker.postMessage({ type: 'SKIP_WAITING' });
+    if (await window.znakiConfirm(text, { ok: t('off.updateBtn') })) worker.postMessage({ type: 'SKIP_WAITING' });
   }
 
   // ========== ВСТАНОВЛЕННЯ ==========
@@ -224,5 +224,68 @@
     } else if (isIOS) {
       alert(t('off.iosInstall'));
     }
+  });
+  // ========== РЕЗЕРВНА КОПІЯ ==========
+  // Усі дані застосунку з localStorage (база знаків, мова, налаштування календаря)
+  // в один JSON-файл. Кеш даних календаря не зберігаємо: він завантажується заново.
+  const OWN_KEY = k => (k.startsWith('az-book-ved') || k === 'koleda_settings') && !k.endsWith('kolyadaData');
+
+  function collectBackup() {
+    const data = {};
+    Object.keys(localStorage).filter(OWN_KEY).forEach(k => { data[k] = localStorage.getItem(k); });
+    return { app: 'az-book-ved', format: 1, version: self.APP_VERSION || '', created: new Date().toISOString(), data };
+  }
+
+  function saveBackup() {
+    const blob = new Blob([JSON.stringify(collectBackup(), null, 1)], { type: 'application/json' });
+    const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `znaki_backup_${stamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    if (typeof showToast === 'function') showToast(t('backup.saved'));
+  }
+
+  function restoreBackup(file) {
+    const reader = new FileReader();
+    reader.onload = async () => {
+      let backup = null;
+      try { backup = JSON.parse(reader.result); } catch (e) { backup = null; }
+      if (!backup || backup.app !== 'az-book-ved' || !backup.data || typeof backup.data !== 'object') {
+        window.znakiAlert(t('backup.bad'));
+        return;
+      }
+      const keys = Object.keys(backup.data).filter(k => OWN_KEY(k) && typeof backup.data[k] === 'string');
+      const when = backup.created ? new Date(backup.created).toLocaleString(window.i18n ? i18n.locale : undefined) : '?';
+      const ok = await window.znakiConfirm(t('backup.ask', { when }), { ok: t('backup.restore'), danger: true });
+      if (!ok) return;
+      const before = collectBackup().data;
+      const clearOwn = () => Object.keys(localStorage).filter(OWN_KEY).forEach(k => localStorage.removeItem(k));
+      try {
+        clearOwn();
+        keys.forEach(k => localStorage.setItem(k, backup.data[k]));
+      } catch (err) {
+        // Повертаємо як було, щоб не втратити дані
+        try {
+          clearOwn();
+          Object.keys(before).forEach(k => localStorage.setItem(k, before[k]));
+        } catch (e2) { /* нічого не вдієш */ }
+        window.znakiAlert(t('backup.full'));
+        return;
+      }
+      window.location.reload();
+    };
+    reader.readAsText(file, 'UTF-8');
+  }
+
+  document.getElementById('backupSaveBtn')?.addEventListener('click', saveBackup);
+  document.getElementById('backupRestoreBtn')?.addEventListener('click', () => document.getElementById('backupFileInput')?.click());
+  document.getElementById('backupFileInput')?.addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (file) restoreBackup(file);
   });
 })();

@@ -19,8 +19,8 @@
   <nav class="navbar fixed-top">
     <div class="navbar-inner">
       <div class="navbar-left">
-        <a href="./sokol.png" class="navbar-logo-link">
-          <img src="./sokol.png" alt="sokol" class="navbar-logo">
+        <a href="./sokol.webp" class="navbar-logo-link">
+          <img src="./sokol.webp" alt="" class="navbar-logo" width="53" height="42">
         </a>
         <span class="navbar-title" data-i18n="app.name">Книга знаков</span>
       </div>
@@ -79,6 +79,11 @@
         <button id="importCsvBtn" class="btn btn-secondary btn-sm" data-i18n="home.importCsv">Импорт CSV</button>
         <input type="file" id="csvFileInput" accept=".csv" style="display: none;">
       </div>
+      <div class="mt-2">
+        <button id="backupSaveBtn" class="btn btn-secondary btn-sm me-2"><i class="bi bi-archive"></i> <span data-i18n="backup.save">Резервная копия</span></button>
+        <button id="backupRestoreBtn" class="btn btn-secondary btn-sm"><i class="bi bi-arrow-counterclockwise"></i> <span data-i18n="backup.restore">Восстановить</span></button>
+        <input type="file" id="backupFileInput" accept=".json,application/json" hidden>
+      </div>
     </div>
 
     <!-- Сторінка Розбір слова -->
@@ -125,8 +130,8 @@
   <!-- Фіксований футер -->
   <footer class="fixed-footer">
   <div class="copyright">
-    <a href="./footer.png" class="footer-image-link">
-      <img src="./footer.png" alt="mainSectionweryk" class="footer-image">
+    <a href="./footer.webp" class="footer-image-link">
+      <img src="./footer.webp" alt="Маверк" class="footer-image" width="56" height="18">
     </a>
   </div>
 </footer>
@@ -136,6 +141,7 @@
 
   <script src="./version.js"></script>
   <script src="./i18n.js"></script>
+  <script src="./ui.js"></script>
   <script src="./vendor/bootstrap.bundle.min.js"></script>
 <script src="./script.js"></script>
 <script src="./offline.js"></script>
