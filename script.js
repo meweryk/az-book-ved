@@ -448,7 +448,7 @@ function selectCategory(cat, btn) {
   const props = [];
   addPropBtn.onclick = () => {
     const val = propInput.value.trim();
-    if (val && !props.includes(val)) {
+    if (val && !props.some(p => normProp(p) === normProp(val))) {
       props.push(val);
       renderProps();
     }
@@ -721,45 +721,93 @@ function switchPage(pageId) {
   window.scrollTo(0, 0);
 }
 
+// Нормалізація властивості для порівняння: регістр, ё/е, пробіли, кінцева пунктуація
+function normProp(p) {
+  return String(p || '')
+    .toLowerCase()
+    .replace(/ё/g, 'е')
+    .replace(/\s+/g, ' ')
+    .replace(/[\s.,;:!]+$/, '')
+    .trim();
+}
+
+// Прибирає повтори (після нормалізації), зберігаючи порядок і перше написання
+function uniqueProps(list) {
+  const seen = new Set();
+  const out = [];
+  (list || []).forEach(p => {
+    const text = String(p || '').trim();
+    const key = normProp(text);
+    if (key && !seen.has(key)) {
+      seen.add(key);
+      out.push(text);
+    }
+  });
+  return out;
+}
+
+const BASE_FIELDS = ['номер', 'число', 'произношение', 'транскрипция'];
+
+// Злиття бази sings.json з даними користувача.
+// Попередня версія бази зберігається (baseDB), тому:
+//  • виправлення в sings.json замінюють старий текст, а не додаються поруч;
+//  • властивості й поля, які користувач додав або змінив сам, зберігаються;
+//  • символи, прибрані з бази і не змінені користувачем, видаляються.
 function mergeWithBase(baseData) {
-  console.log('Початок злиття даних з sings.json');
+  let prevBase = {};
+  try { prevBase = JSON.parse(appStorage.getItem('baseDB') || '{}'); } catch (e) { prevBase = {}; }
   let updatesCount = 0;
-  
+
   for (const [category, symbols] of Object.entries(baseData)) {
     if (!db[category]) db[category] = {};
+    const prevCat = prevBase[category] || {};
     for (const [sym, baseItem] of Object.entries(symbols)) {
-      if (!db[category][sym]) {
-        db[category][sym] = { ...baseItem };
+      const old = prevCat[sym];
+      const found = findSymbolIgnoreCase(category, sym);
+      if (!found) {
+        db[category][sym] = { ...baseItem, свойства: uniqueProps(baseItem.свойства) };
         updatesCount++;
-        console.log(`Додано новий символ: ${sym}`);
-      } else {
-        const existing = db[category][sym];
-        let updated = false;
-        
-        if (baseItem.число !== undefined && existing.число !== baseItem.число) {
-          console.log(`Оновлено число для ${sym}: "${existing.число}" -> "${baseItem.число}"`);
-          existing.число = baseItem.число;
-          updated = true;
-        }
-        
-        if (baseItem.свойства && Array.isArray(baseItem.свойства)) {
-          if (!existing.свойства) existing.свойства = [];
-          baseItem.свойства.forEach(prop => {
-            if (!existing.свойства.includes(prop)) {
-              existing.свойства.push(prop);
-              console.log(`Додано властивість для ${sym}: "${prop}"`);
-              updated = true;
-            }
-          });
-        }
-        
-        if (updated) updatesCount++;
+        continue;
+      }
+      const existing = found.data;
+      const before = JSON.stringify(existing);
+
+      BASE_FIELDS.forEach(f => {
+        if (baseItem[f] === undefined) return;
+        const userChanged = old ? existing[f] !== old[f] : (f !== 'число' && existing[f]);
+        if (!userChanged || !existing[f]) existing[f] = baseItem[f];
+      });
+
+      const oldBase = new Set((old && old.свойства || []).map(normProp));
+      const userProps = (existing.свойства || []).filter(p => !oldBase.has(normProp(p)));
+      existing.свойства = uniqueProps([...(baseItem.свойства || []), ...userProps]);
+
+      if (found.key !== sym) {
+        delete db[category][found.key];
+        db[category][sym] = existing;
+      }
+      if (JSON.stringify(existing) !== before) updatesCount++;
+    }
+  }
+
+  // Символи, які прибрали з бази: видаляємо, якщо користувач їх не змінював
+  for (const [category, symbols] of Object.entries(prevBase)) {
+    for (const [sym, old] of Object.entries(symbols)) {
+      if (baseData[category] && baseData[category][sym]) continue;
+      const cur = db[category] && db[category][sym];
+      if (!cur) continue;
+      const same = BASE_FIELDS.every(f => (cur[f] || '') === (old[f] || '')) &&
+        JSON.stringify(uniqueProps(cur.свойства).map(normProp)) === JSON.stringify(uniqueProps(old.свойства).map(normProp));
+      if (same) {
+        delete db[category][sym];
+        updatesCount++;
       }
     }
   }
-  
+
+  try { appStorage.setItem('baseDB', JSON.stringify(baseData)); } catch (e) { console.warn('baseDB не збережено:', e); }
   saveDB();
-  console.log(`Злиття завершено. Оновлено/додано ${updatesCount} символів`);
+  console.log(`Злиття завершено. Оновлено/додано/видалено ${updatesCount} символів`);
 }
 
 async function initDatabase() {
