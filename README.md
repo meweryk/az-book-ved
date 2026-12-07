@@ -10,14 +10,16 @@ PWA-справочник знаков: старославянские буквы
 |---|---|
 | `index.html` | разметка страниц |
 | `script.js` | каталог, разбор слова, поиск, CSV, слияние базы |
-| `kolyadaDar.html/.js/.css/.json` | календарь Круголѣтъ Числобога |
+| `kolyadaDar.html/.js/.css/.json` | календарь Круголѣтъ Числобога (расчёт дат: `toSlavic`, `yearStartDayNumber`) |
+| `clock.js` | круговые часы Круголѣта с описаниями на главной |
 | `sings.json` | база знаков (категории: energies, letters, izvody, sanskrit, numbers, runes) |
 | `i18n.js` | все надписи интерфейса, `ru` (по умолчанию) и `uk` |
 | `ui.js` | свои окна вместо `alert` / `confirm` |
 | `offline.js` | Service Worker, индикатор «Офлайн», установка, резервная копия |
 | `service-worker.js` | кеш для работы без сети |
 | `version.js` | **единственный номер версии** |
-| `style.css` + `vedic.css` | базовая разметка + ведическая тема (цвета в переменных `--v-*`) |
+| `style.css` + `vedic.css` | базовая разметка + тема в изумрудной гамме (цвета в переменных `--v-*`), заставка |
+| `splash-bg.webp` | фон заставки и приложения |
 | `vendor/` | Bootstrap, иконки и шрифты локально (Ponomar, PT Serif, Noto Runic, Noto Devanagari; SIL OFL) |
 
 ## Как обновить базу знаков
