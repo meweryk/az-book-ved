@@ -1,6 +1,9 @@
 // kolyadaDar.js
 // Слов'янський календар "Коляди Даръ" - Круголет Числобога
 
+// Тексти календаря (українською) — мовою інтерфейсу, див. datatr.js
+const T = text => (window.dataTr ? dataTr.tr(text) : text);
+
 // Глобальні змінні
 let KOLYADA_DATA = null;
 let cycleStart = null;
@@ -318,11 +321,12 @@ function toSlavic(date) {
     const { monthIdx, dayInMonth } = getMonthByDayOffset(daysLeft, isCurrentSacred);
     const slavicDay = dayInMonth + 1;
     const monthData = KOLYADA_DATA.months[monthIdx];
-    const monthName = monthData.name;
-    const monthDescription = monthData.description;
+    const monthName = T(monthData.name);
+    const monthDescription = T(monthData.description);
     
     // Визначення чертога
-    const chertog = getChertog(monthIdx, slavicDay);
+    const chertogRaw = getChertog(monthIdx, slavicDay);
+    const chertog = chertogRaw && { ...chertogRaw, name: T(chertogRaw.name), god: T(chertogRaw.god), tree: T(chertogRaw.tree), description: T(chertogRaw.description) };
     let chertogDescription = "";
     if (chertog) {
         chertogDescription = `✦ ${t('kolyada.chertog')} ${chertog.name.toUpperCase()} (${t('kolyada.patron')} ${chertog.god}) ✦\n🌳 ${t('kolyada.tree')}: ${chertog.tree}\n📅 ${t('kolyada.period')}: ${chertog.period_start.month} ${chertog.period_start.day} - ${chertog.period_end.month} ${chertog.period_end.day}\n${chertog.description}`;
@@ -332,7 +336,8 @@ function toSlavic(date) {
     let hall = null;
     let hallDescription = "";
     if (chertog) {
-        hall = getHall(slavicDay);
+        const hallRaw = getHall(slavicDay);
+        hall = hallRaw && { ...hallRaw, name: T(hallRaw.name), description: T(hallRaw.description) };
         if (hall) {
             hallDescription = `✦ ${t('kolyada.hall')} ${hall.index}: ${hall.name} ✦\n${hall.description}`;
         }
@@ -352,11 +357,11 @@ function toSlavic(date) {
         console.error('Помилка: відсутні дані для години', safeHourIndex);
         return null;
     }
-    const hourName = hourData.name;
+    const hourName = T(hourData.name);
     const displayHour = hourData.index || safeHourIndex + 1; // номер збігається з назвою години
     const hourDescription = isSummer ?
-        `${hourData.description}, ${hourData.time_start_summer}-${hourData.time_end_summer}, ${hourData.part_of_day}` :
-        `${hourData.description}, ${hourData.time_start_winter}-${hourData.time_end_winter}, ${hourData.part_of_day}`;
+        `${T(hourData.description)}, ${hourData.time_start_summer}-${hourData.time_end_summer}, ${T(hourData.part_of_day)}` :
+        `${T(hourData.description)}, ${hourData.time_start_winter}-${hourData.time_end_winter}, ${T(hourData.part_of_day)}`;
     
     const rem = secInDay % KOLYADA_DATA.meta.hour_seconds;
     const part = Math.floor(rem / KOLYADA_DATA.meta.part_seconds) + 1;
@@ -367,8 +372,8 @@ function toSlavic(date) {
     const nWeek = KOLYADA_DATA.weekdays.length;
     const weekdayIdx = (((dn - WEEK_REF_DAY) % nWeek) + nWeek) % nWeek;
     const weekdayData = KOLYADA_DATA.weekdays[weekdayIdx];
-    const weekday = weekdayData.name;
-    const weekdayDescription = weekdayData.description;
+    const weekday = T(weekdayData.name);
+    const weekdayDescription = T(weekdayData.description);
     
     // Назва року
     const offset16 = (slavicYear - startSlavicYear) % KOLYADA_DATA.meta.subcycle_length_years;
@@ -393,10 +398,10 @@ function toSlavic(date) {
         hourDescription: hourDescription,
         part: part,
         sig: sig,
-        yearName: yearName,
-        elementName: element.name,
-        elementColor: element.color,
-        elementMeaning: element.meaning,
+        yearName: T(yearName),
+        elementName: T(element.name),
+        elementColor: T(element.color),
+        elementMeaning: T(element.meaning),
         elementHex: element.color_hex,
         isSummer: isSummer,
         chertog: chertog,

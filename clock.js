@@ -231,6 +231,7 @@
 
   document.addEventListener('langchange', () => { lastKey = ''; lastText = ''; tick(); });
   document.addEventListener('visibilitychange', tick);
+  document.addEventListener('datatrready', () => { lastKey = ''; tick(); });
   window.homeClock = { refresh: () => { lastKey = ''; lastText = ''; lastDays = ''; tick(); } };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
