@@ -518,10 +518,6 @@ function updateUI() {
         }
     }
     
-    const slavicCard = document.getElementById('kolyadaSlavicCard');
-    if (slavicCard && s.elementHex) {
-        slavicCard.style.borderLeft = `4px solid ${s.elementHex}`;
-    }
     
     const startHour = cycleStart.getHours();
     const startMinute = cycleStart.getMinutes();
