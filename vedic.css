@@ -365,8 +365,7 @@ strong { color: var(--v-gold-light); }
 #kolyadaPage .kolyada-weekday-desc,
 #kolyadaPage .kolyada-month-desc { color: var(--v-ink-soft) !important; }
 #kolyadaPage .kolyada-chertog-desc { color: var(--v-sky) !important; border-top-color: var(--v-line); }
-#kolyadaPage .kolyada-hall-desc { color: var(--v-ink) !important; font-weight: 400 !important; font-size: 0.8rem; }
-#kolyadaPage .kolyada-chertog-desc { font-size: 0.8rem; }
+#kolyadaPage .kolyada-hall-desc { color: var(--v-ink) !important; font-weight: 400 !important; }
 /* Читабельность: результат конвертера тёмный, как остальной календарь */
 #kolyadaPage .kolyada-converter-result {
   background: var(--v-field) !important;
@@ -383,7 +382,7 @@ strong { color: var(--v-gold-light); }
   color: var(--v-ink);
 }
 #kolyadaPage .kolyada-krug > span:first-child { color: var(--v-ochre); letter-spacing: 0.5px; }
-.kolyada-krug-desc { display: block; margin-top: 0.2rem; font-size: 0.85em; line-height: 1.35; }
+.kolyada-krug-desc { display: block; margin-top: 0.2rem; line-height: 1.45; }
 .kolyada-swatch {
   display: inline-block;
   width: 0.8em; height: 0.8em;
@@ -402,7 +401,7 @@ strong { color: var(--v-gold-light); }
 @media (max-width: 480px) {
   .navbar-title { font-size: 1.25rem; }
   .navbar-logo { max-height: 34px; }
-  body { font-size: 0.85rem; }
+  body { font-size: 0.95rem; }
   #kolyadaPage .kolyada-slavic-title { font-size: 1.05rem; }
 }
 @media (max-width: 430px) {
@@ -683,7 +682,7 @@ strong { color: var(--v-gold-light); }
   color: var(--v-gold-light);
 }
 .kc-text {
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   color: var(--v-ink-soft);
   line-height: 1.35;
   display: -webkit-box;
@@ -710,3 +709,20 @@ strong { color: var(--v-gold-light); }
 .about-section .about-note, .about-section .about-version { color: var(--v-ink-soft); font-size: 0.85rem; }
 .about-section a { color: var(--v-ochre); }
 .about-glyph { display: block; margin: 0.8rem auto 0; opacity: 0.9; }
+
+/* Коляди Даръ: крупніші описи, вужчі поля, без кольорової смуги ліворуч */
+#kolyadaPage .kolyada-hour-desc,
+#kolyadaPage .kolyada-weekday-desc,
+#kolyadaPage .kolyada-month-desc,
+#kolyadaPage .kolyada-chertog-desc,
+#kolyadaPage .kolyada-hall-desc { font-size: 0.95rem !important; line-height: 1.45; }
+#kolyadaPage .kolyada-krug { font-size: 0.95rem; }
+#kolyadaPage .kolyada-converter-result { font-size: 0.95rem; line-height: 1.45; }
+#kolyadaPage .kolyada-chertog-desc { max-height: none; overflow: visible; }
+#kolyadaPage .kolyada-slavic { border-left: 1px solid var(--v-line) !important; }
+@media (max-width: 550px) {
+  #kolyadaPage .kolyada-card { padding: 0.4rem; }
+  #kolyadaPage .kolyada-slavic,
+  #kolyadaPage .kolyada-modern,
+  #kolyadaPage .kolyada-converter { padding: 0.7rem 0.45rem; }
+}
