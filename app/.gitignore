@@ -5,3 +5,7 @@ www/
 *.keystore
 *.p12
 ZN_KEYSTORE_*.txt
+# Создаются app/scripts/gen-widget-hands.mjs при сборке
+android/app/src/main/res/layout/widget_sec_*.xml
+android/app/src/main/res/drawable/sec_rot_*.xml
+android/app/src/main/java/io/github/meweryk/znaki/clock/SecPhases.java

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Красная стрелка (ход внутри части), в координатах циферблата сайта: viewBox 336×336, центр 168 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="336dp"
+    android:height="336dp"
+    android:viewportWidth="336"
+    android:viewportHeight="336">
+    <path
+        android:strokeColor="#E4572E"
+        android:strokeWidth="1"
+        android:strokeLineCap="round"
+        android:pathData="M168,116 L168,69" />
+    <path
+        android:fillColor="#E4572E"
+        android:pathData="M168,72 m-2.2,0 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0" />
+</vector>

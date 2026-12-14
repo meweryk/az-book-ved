@@ -139,7 +139,7 @@ public final class ClockRenderer {
 
     /**
      * Стрелки отдельной прозрачной картинкой поверх циферблата (её можно обновлять каждую секунду):
-     * золотая — часть часа (оборот за 1,5 часа), красная — ход внутри части (оборот за 37,5 с), как на сайте.
+     * золотая — часть часа (оборот за 1,5 часа). Красная (ход внутри части) — анимация в ClockWidget.
      */
     public static Bitmap renderHands(KrugoletTime s, int size) {
         Bitmap bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
@@ -152,7 +152,6 @@ public final class ClockRenderer {
         stroke.setStrokeCap(Paint.Cap.ROUND);
         Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
         double inHour = s.secInDay % KrugoletTime.HOUR_SEC;
-        double inPart = inHour % KrugoletTime.PART_SEC;
 
         c.save();
         c.rotate((float) (inHour / KrugoletTime.HOUR_SEC * 360.0));
@@ -168,14 +167,6 @@ public final class ClockRenderer {
         c.drawPath(tip, fill);
         c.restore();
 
-        c.save();
-        c.rotate((float) (inPart / KrugoletTime.PART_SEC * 360.0));
-        stroke.setColor(CINNABAR);
-        stroke.setStrokeWidth(1f);
-        c.drawLine(0, -H_IN + 3, 0, -D_OUT, stroke);
-        fill.setColor(CINNABAR);
-        c.drawCircle(0, -D_OUT + 3, 2.2f, fill);
-        c.restore();
         return bmp;
     }
 
