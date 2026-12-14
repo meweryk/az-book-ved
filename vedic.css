@@ -749,3 +749,23 @@ strong { color: var(--v-gold-light); }
   #kolyadaPage .kolyada-modern,
   #kolyadaPage .kolyada-converter { padding: 0.7rem 0.45rem; }
 }
+
+/* Меню: пункти лише для сайту або лише для Android-застосунку (app-native.js) */
+.nav-web-only[hidden],
+.nav-app-only[hidden] { display: none !important; }
+
+/* Час Круголѣта → наш час (під годинником) */
+.kalarm {
+  margin-top: 10px;
+  padding: 8px 10px;
+  background: var(--v-bg-soft);
+  border: 1px solid var(--v-line);
+  border-radius: 8px;
+}
+.kalarm-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; flex-wrap: wrap; }
+.kalarm-hour { flex: 1 1 170px; max-width: 260px; background-color: var(--v-field); color: var(--v-ink); border-color: var(--v-line); }
+.kalarm-part { width: 80px; }
+.kalarm-part-label { color: var(--v-ink-soft); }
+.kalarm-out { color: var(--v-gold-light); font-size: 0.95rem; }
+.kalarm-set { margin-top: 8px; }
+.kalarm-note { margin-top: 4px; font-size: 0.8rem; color: var(--v-ink-soft); }

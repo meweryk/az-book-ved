@@ -38,6 +38,7 @@ const STATIC_URLS = [
   './kolyadaDar.js',
   './kolyadaDar.json',
   './clock.js',
+  './app-native.js',
   './splash-bg.webp',
   './sokol.webp',
   './footer.webp',

@@ -7,6 +7,11 @@ class AppStorage {
   }
   
   getAppName() {
+    // В Android-застосунку сторінка відкривається з https://localhost/ — беремо те саме ім'я,
+    // що й у встановленого сайту (meweryk.github.io/az-book-ved/index.html), щоб резервні копії
+    // і CSV переносилися між сайтом і телефоном без змін
+    const C = window.Capacitor;
+    if (C && C.isNativePlatform && C.isNativePlatform()) return 'az-book-ved_index.html';
     const path = window.location.pathname;
     const appPath = path.split('/').filter(p => p && p !== '').join('_') || 'root';
     return appPath;
@@ -576,15 +581,10 @@ function exportCSV() {
     }
   }
   const csv = rows.map(r => r.map(v => `"${v}"`).join(',')).join('\n');
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `symbols_${appStorage.appName}.csv`;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  showToast(t('csv.exported'));
+  // У браузері — завантаження файлу, в Android-застосунку — «Завантаження» + «Поділитися» (app-native.js)
+  window.znakiApp.saveText(`symbols_${appStorage.appName}.csv`, csv, 'text/csv;charset=utf-8;').then(ok => {
+    if (ok && !window.znakiApp.isApp) showToast(t('csv.exported'));
+  });
 }
 
 function importCSV(file) {

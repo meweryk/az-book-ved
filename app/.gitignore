@@ -1,0 +1,7 @@
+node_modules/
+www/
+# Ключи подписи Android никогда не коммитим (они только в секретах GitHub)
+*.jks
+*.keystore
+*.p12
+ZN_KEYSTORE_*.txt

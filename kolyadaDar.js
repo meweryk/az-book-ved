@@ -111,6 +111,7 @@ function saveSettings() {
     if (settingsPanel) settingsPanel.classList.remove('show');
     updateUI();
     if (window.homeClock) window.homeClock.refresh();
+    if (window.znakiApp) window.znakiApp.syncClock();
 }
 
 // Дата, у якої UTC-поля показують час за обраним поясом (UTC+utcOffset)
@@ -142,6 +143,7 @@ function setUtcOffset(value) {
     updateSettingsInputs();
     if (document.getElementById('kolyadaCard')) updateUI();
     if (window.homeClock) window.homeClock.refresh();
+    if (window.znakiApp) window.znakiApp.syncClock();
 }
 
 function utcLabel() {
