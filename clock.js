@@ -209,7 +209,7 @@
     tip.style.left = `${x}px`;
     tip.style.top = `${y}px`;
     clearTimeout(tipTimer);
-    tipTimer = setTimeout(hideTip, 5000);
+    tipTimer = setTimeout(hideTip, 4000);
   }
 
   document.addEventListener('click', e => { if (tip && !tip.hidden && !tip.contains(e.target)) hideTip(); });
