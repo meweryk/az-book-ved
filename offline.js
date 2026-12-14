@@ -8,7 +8,9 @@
 (function () {
   'use strict';
 
-  const chip = document.getElementById('offlineStatus');
+  // В Android-застосунку все файли вже всередині APK: офлайн-кеш, індикатор і «Встановити» не потрібні
+  const IN_APP = !!(window.znakiApp && window.znakiApp.isApp);
+  const chip = IN_APP ? null : document.getElementById('offlineStatus');
   const chipText = chip ? chip.querySelector('.status-text') : null;
   const chipIcon = chip ? chip.querySelector('i') : null;
 
@@ -136,7 +138,7 @@
   }
 
   // ========== SERVICE WORKER: реєстрація та оновлення ==========
-  if ('serviceWorker' in navigator && 'caches' in window) {
+  if (!IN_APP && 'serviceWorker' in navigator && 'caches' in window) {
     window.addEventListener('load', () => {
       const basePath = window.location.pathname.replace(/\/[^/]*$/, '');
       const hadController = !!navigator.serviceWorker.controller;
@@ -199,7 +201,7 @@
   }
 
   // ========== ВСТАНОВЛЕННЯ ==========
-  const installBtn = document.getElementById('installBtn');
+  const installBtn = IN_APP ? null : document.getElementById('installBtn');
   let deferredPrompt = null;
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -233,20 +235,15 @@
   function collectBackup() {
     const data = {};
     Object.keys(localStorage).filter(OWN_KEY).forEach(k => { data[k] = localStorage.getItem(k); });
-    return { app: 'az-book-ved', format: 1, version: self.APP_VERSION || '', created: new Date().toISOString(), data };
+    const prefix = window.appStorage ? appStorage.prefix : '';
+    return { app: 'az-book-ved', format: 1, version: self.APP_VERSION || '', created: new Date().toISOString(), prefix, data };
   }
 
-  function saveBackup() {
-    const blob = new Blob([JSON.stringify(collectBackup(), null, 1)], { type: 'application/json' });
+  async function saveBackup() {
     const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `znaki_backup_${stamp}.json`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    if (typeof showToast === 'function') showToast(t('backup.saved'));
+    // У застосунку файл ляже в «Завантаження» і відкриється «Поділитися» (app-native.js)
+    const ok = await window.znakiApp.saveText(`znaki_backup_${stamp}.json`, JSON.stringify(collectBackup(), null, 1), 'application/json');
+    if (ok && !window.znakiApp.isApp && typeof showToast === 'function') showToast(t('backup.saved'));
   }
 
   function restoreBackup(file) {
@@ -257,6 +254,20 @@
       if (!backup || backup.app !== 'az-book-ved' || !backup.data || typeof backup.data !== 'object') {
         window.znakiAlert(t('backup.bad'));
         return;
+      }
+      // Копія з іншої адреси (сайт /az-book-ved/, /az-book-ved/index.html чи Android-застосунок) має інший
+      // префікс ключів бази знаків — переносимо їх під префікс цієї сторінки
+      const here = window.appStorage ? appStorage.prefix : '';
+      const from = typeof backup.prefix === 'string' && backup.prefix ? backup.prefix
+        : ['az-book-ved_index.html_', 'az-book-ved_'].find(p => Object.keys(backup.data).some(k => k.startsWith(p + 'symbolDB'))) || '';
+      if (here && from && from !== here) {
+        const moved = {};
+        Object.keys(backup.data).forEach(k => {
+          const rest = k.startsWith(from) ? k.slice(from.length) : null;
+          if (rest !== null && k !== 'az-book-ved_lang' && !rest.startsWith('index.html_')) moved[here + rest] = backup.data[k];
+          else if (!(k in moved)) moved[k] = backup.data[k];
+        });
+        backup.data = moved;
       }
       const keys = Object.keys(backup.data).filter(k => OWN_KEY(k) && typeof backup.data[k] === 'string');
       const when = backup.created ? new Date(backup.created).toLocaleString(window.i18n ? i18n.locale : undefined) : '?';

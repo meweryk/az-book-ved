@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Книга знаків</string>
+    <string name="title_activity_main">Книга знаків</string>
+    <string name="widget_clock_name">Годинник Круголѣта</string>
+    <string name="widget_clock_desc">Година, частини години, день і місяць Круголѣта Числобога</string>
+</resources>

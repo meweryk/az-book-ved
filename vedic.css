@@ -749,3 +749,7 @@ strong { color: var(--v-gold-light); }
   #kolyadaPage .kolyada-modern,
   #kolyadaPage .kolyada-converter { padding: 0.7rem 0.45rem; }
 }
+
+/* Меню: пункти лише для сайту або лише для Android-застосунку (app-native.js) */
+.nav-web-only[hidden],
+.nav-app-only[hidden] { display: none !important; }
