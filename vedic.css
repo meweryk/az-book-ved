@@ -754,7 +754,7 @@ strong { color: var(--v-gold-light); }
 .nav-web-only[hidden],
 .nav-app-only[hidden] { display: none !important; }
 
-/* Час Круголѣта → наш час (під годинником) */
+/* Будильник: славянський час ⇄ наш час (під годинником) */
 .kalarm {
   margin-top: 10px;
   padding: 8px 10px;
@@ -762,10 +762,15 @@ strong { color: var(--v-gold-light); }
   border: 1px solid var(--v-line);
   border-radius: 8px;
 }
-.kalarm-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; flex-wrap: wrap; }
-.kalarm-hour { flex: 1 1 170px; max-width: 260px; background-color: var(--v-field); color: var(--v-ink); border-color: var(--v-line); }
-.kalarm-part { width: 80px; }
-.kalarm-part-label { color: var(--v-ink-soft); }
-.kalarm-out { color: var(--v-gold-light); font-size: 0.95rem; }
+.kalarm-label { margin-top: 8px; font-size: 0.85rem; color: var(--v-ink-soft); }
+.kalarm-row { display: flex; align-items: center; gap: 8px; margin: 4px 0; flex-wrap: wrap; }
+.kalarm-hour { flex: 1 1 150px; max-width: 220px; background-color: var(--v-field); color: var(--v-ink); border-color: var(--v-line); }
+.kalarm-dot { font-size: 1.4rem; color: var(--v-ink); line-height: 1; }
+.kalarm-part { width: 76px; }
+.kalarm-big { margin-left: auto; font-family: 'PT Serif', serif; font-size: 1.7rem; font-weight: 700; color: var(--v-ink); letter-spacing: 0.5px; }
+.kalarm-range { margin: 2px 0 0; }
+.kalarm-ours { width: 130px; font-size: 1.15rem; }
+.kalarm-name { color: var(--v-gold); }
+.kalarm-out { margin-top: 4px; color: var(--v-gold-light); font-size: 0.95rem; }
+.kalarm-hint { font-size: 0.8rem; color: var(--v-ink-soft); line-height: 1.3; }
 .kalarm-set { margin-top: 8px; }
-.kalarm-note { margin-top: 4px; font-size: 0.8rem; color: var(--v-ink-soft); }

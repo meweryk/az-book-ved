@@ -130,9 +130,12 @@
     built = true;
   }
 
-  // ---------- Час Круголѣта → наш час (і будильник у застосунку) ----------
+  // ---------- Будильник: славянський час ⇄ наш час (сайт — лише перерахунок) ----------
+  // Два пов'язані рядки: «Славянское время» (година 1–16 і пройдені частини 0–143, як у центрі
+  // годинника: 4.030) та «Наше время» (ГГ:ХХ). Змінюєте будь-який — інший перераховується.
   const PICK_KEY = 'az-book-ved_alarmPick';
-  let alarmBox = null, alarmHour = null, alarmPart = null, alarmOut = null, alarmBtn = null, alarmTitle = null, alarmNote = null;
+  let alarmBox = null, alarmHour = null, alarmPart = null, alarmRange = null, alarmOurs = null,
+    alarmBig = null, alarmName = null, alarmOut = null, alarmBtn = null, alarmMode = 'slavic';
 
   function readPick() {
     try {
@@ -146,85 +149,131 @@
     alarmBox = document.createElement('div');
     alarmBox.className = 'kalarm';
     alarmBox.id = 'kAlarm';
-    alarmBox.innerHTML = '<div class="kc-title"></div><div class="kalarm-row">' +
-      '<select class="form-select form-select-sm kalarm-hour"></select>' +
-      '<span class="kalarm-part-label"></span>' +
-      '<input type="number" class="form-control form-control-sm kalarm-part" min="0" max="143" step="1" inputmode="numeric">' +
-      '</div><div class="kalarm-out"></div>' +
-      '<button type="button" class="btn btn-primary btn-sm kalarm-set" hidden></button><div class="kalarm-note" hidden></div>';
-    alarmTitle = alarmBox.querySelector('.kc-title');
+    alarmBox.innerHTML =
+      '<div class="kc-title" data-a="title"></div>' +
+      '<div class="kalarm-label" data-a="slavic"></div>' +
+      '<div class="kalarm-row">' +
+        '<select class="form-select form-select-sm kalarm-hour"></select>' +
+        '<span class="kalarm-dot">.</span>' +
+        '<input type="number" class="form-control form-control-sm kalarm-part" min="0" max="143" step="1" inputmode="numeric">' +
+        '<span class="kalarm-big"></span>' +
+      '</div>' +
+      '<input type="range" class="form-range kalarm-range" min="0" max="143" step="1">' +
+      '<div class="kalarm-hint" data-a="partHint"></div>' +
+      '<div class="kalarm-label" data-a="ours"></div>' +
+      '<div class="kalarm-row"><input type="time" class="form-control form-control-sm kalarm-ours"><span class="kalarm-name"></span></div>' +
+      '<div class="kalarm-out"></div>' +
+      '<div class="kalarm-hint" data-a="how"></div>' +
+      '<button type="button" class="btn btn-primary btn-sm kalarm-set" hidden></button>';
     alarmHour = alarmBox.querySelector('.kalarm-hour');
     alarmPart = alarmBox.querySelector('.kalarm-part');
+    alarmRange = alarmBox.querySelector('.kalarm-range');
+    alarmOurs = alarmBox.querySelector('.kalarm-ours');
+    alarmBig = alarmBox.querySelector('.kalarm-big');
+    alarmName = alarmBox.querySelector('.kalarm-name');
     alarmOut = alarmBox.querySelector('.kalarm-out');
     alarmBtn = alarmBox.querySelector('.kalarm-set');
-    alarmNote = alarmBox.querySelector('.kalarm-note');
     data.hours_16.forEach((h, i) => {
       const o = document.createElement('option');
       o.value = i + 1;
       o.textContent = `${i + 1} · ${h.name}`;
       alarmHour.appendChild(o);
     });
-    alarmHour.value = pick.h;
-    alarmPart.value = pick.p;
-    const save = () => {
-      try { localStorage.setItem(PICK_KEY, JSON.stringify(readAlarmInputs())); } catch (e) { /* ignore */ }
-      updateAlarm();
+    setSlavic(pick.h, pick.p);
+    const fromSlavic = e => {
+      alarmMode = 'slavic';
+      if (e && e.target === alarmRange) alarmPart.value = alarmRange.value;
+      const v = readSlavic();
+      if (e && e.target !== alarmPart) alarmPart.value = v.p;   // не заважаємо набирати число
+      alarmRange.value = v.p;
+      try { localStorage.setItem(PICK_KEY, JSON.stringify(v)); } catch (err) { /* ignore */ }
+      updateAlarm(true);
     };
-    alarmHour.addEventListener('change', save);
-    alarmPart.addEventListener('input', save);
+    alarmHour.addEventListener('change', fromSlavic);
+    alarmPart.addEventListener('input', fromSlavic);
+    alarmRange.addEventListener('input', fromSlavic);
+    alarmOurs.addEventListener('input', () => {
+      if (!alarmOurs.value) return;
+      alarmMode = 'ours';
+      const m = alarmMoment();
+      setSlavic(m.h, m.p);
+      try { localStorage.setItem(PICK_KEY, JSON.stringify({ h: m.h, p: m.p })); } catch (err) { /* ignore */ }
+      updateAlarm(false);
+    });
     alarmBtn.addEventListener('click', setAlarm);
     labelAlarm();
     root.appendChild(alarmBox);
   }
 
-  function labelAlarm() {
-    if (!alarmBox) return;
-    alarmTitle.textContent = t('alarm.title');
-    alarmBox.querySelector('.kalarm-part-label').textContent = t('alarm.part');
-    alarmHour.setAttribute('aria-label', t('alarm.hour'));
-    alarmPart.setAttribute('aria-label', t('alarm.part'));
-    const app = !!(window.znakiApp && window.znakiApp.isApp);
-    alarmBtn.hidden = !app;
-    alarmNote.hidden = !app;
-    alarmBtn.textContent = t('alarm.set');
-    alarmNote.textContent = t('alarm.note');
+  function setSlavic(h, p) {
+    alarmHour.value = h;
+    alarmPart.value = p;
+    alarmRange.value = p;
   }
 
-  function readAlarmInputs() {
+  function labelAlarm() {
+    if (!alarmBox) return;
+    alarmBox.querySelectorAll('[data-a]').forEach(el => { el.textContent = t('alarm.' + el.dataset.a); });
+    alarmHour.setAttribute('aria-label', t('alarm.hour'));
+    alarmPart.setAttribute('aria-label', t('alarm.part'));
+    alarmRange.setAttribute('aria-label', t('alarm.part'));
+    alarmOurs.setAttribute('aria-label', t('alarm.ours'));
+    alarmBtn.hidden = !(window.znakiApp && window.znakiApp.isApp);
+    alarmBtn.textContent = t('alarm.set');
+    updateAlarm(alarmMode === 'slavic');
+  }
+
+  function readSlavic() {
     let p = parseInt(alarmPart.value, 10);
     if (!Number.isFinite(p)) p = 0;
     return { h: Math.min(16, Math.max(1, +alarmHour.value || 1)), p: Math.min(143, Math.max(0, p)) };
   }
 
-  // Найближча мить, коли почнеться вибрана частина вибраної години
+  // Найближча мить: від славянського часу (початок вибраної частини) або від нашого ГГ:ХХ
   function alarmMoment() {
     const core = window.kolyadaCore;
     const now = new Date();
+    if (alarmMode === 'ours' && alarmOurs.value) {
+      const [hh, mm] = alarmOurs.value.split(':').map(Number);
+      const at = new Date(now);
+      at.setHours(hh, mm, 0, 0);
+      if (at <= now) at.setDate(at.getDate() + 1);
+      const s = core.toSlavic(at);
+      return { at, delta: (at - now) / 1000, h: s.hour, p: s.part - 1 };
+    }
     const s = core.toSlavic(now);
-    const { h, p } = readAlarmInputs();
+    const { h, p } = readSlavic();
     const target = (h - 1) * core.data.meta.hour_seconds + p * core.data.meta.part_seconds;
     let delta = (((target - s.secInDay) % 86400) + 86400) % 86400;
     if (delta < 0.5) delta += 86400;
     return { at: new Date(now.getTime() + delta * 1000), delta, h, p };
   }
 
-  function updateAlarm() {
+  function updateAlarm(fillOurs) {
     if (!alarmBox || !window.kolyadaCore || !window.kolyadaCore.data) return;
     const m = alarmMoment();
-    const time = m.at.toLocaleTimeString(i18n.locale, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    const mins = Math.floor(m.delta / 60), hh = Math.floor(mins / 60);
+    alarmBig.textContent = `${m.h}.${String(m.p).padStart(3, '0')}`;
+    alarmName.textContent = '';
+    const name = window.kolyadaCore.data.hours_16[m.h - 1].name;
+    alarmBig.title = name;
+    if (fillOurs && document.activeElement !== alarmOurs) {
+      // Наше время — до хвилини (так ставиться будильник)
+      const r = new Date(Math.round(m.at.getTime() / 60000) * 60000);
+      alarmOurs.value = `${String(r.getHours()).padStart(2, '0')}:${String(r.getMinutes()).padStart(2, '0')}`;
+    }
+    alarmName.textContent = `${m.h} ${t('alarm.hourShort')} · ${name}`;
+    const mins = Math.round(m.delta / 60), hh = Math.floor(mins / 60);
     const left = hh ? t('alarm.hm', { h: hh, m: mins % 60 }) : t('alarm.m', { m: mins % 60 });
-    alarmOut.textContent = t('alarm.result', { time, left });
+    alarmOut.textContent = t('alarm.left', { left });
   }
 
   async function setAlarm() {
     const m = alarmMoment();
-    // Системний будильник ставиться з точністю до хвилини: округлюємо до найближчої
-    const at = new Date(Math.round(m.at.getTime() / 60000) * 60000);
+    const [hh, mm] = alarmOurs.value ? alarmOurs.value.split(':').map(Number) : [m.at.getHours(), m.at.getMinutes()];
     const name = window.kolyadaCore.data.hours_16[m.h - 1].name;
-    const time = at.toLocaleTimeString(i18n.locale, { hour: '2-digit', minute: '2-digit' });
+    const time = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
     try {
-      await window.znakiApp.setAlarm(at.getHours(), at.getMinutes(), t('alarm.label', { h: m.h, name, p: m.p }));
+      await window.znakiApp.setAlarm(hh, mm, t('alarm.label', { h: m.h, name, p: m.p }));
       if (typeof showToast === 'function') showToast(t('alarm.done', { time }));
     } catch (e) {
       window.znakiAlert(t('alarm.fail', { e: (e && e.message) || e }));
@@ -335,7 +384,7 @@
     const sec = Math.floor(now.getTime() / 1000);
     if (sec === lastText) return;
     lastText = sec;
-    updateAlarm();
+    if (document.activeElement !== alarmPart) updateAlarm(alarmMode === 'slavic');
     buildDays(s);
     mark(months, s.monthIdx - 1);
     mark(weekdays, s.weekdayIdx);
