@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Часы Круголѣта: квадрат от 2×2 ячеек, растягивается; обновляет себя сам (updatePeriodMillis = 0) -->
+<!-- Часы Круголѣта: по умолчанию 4×4 ячейки, растягиваются до 5×5 и больше; обновляют себя сами (updatePeriodMillis = 0) -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:minWidth="110dp"
-    android:minHeight="110dp"
-    android:targetCellWidth="2"
-    android:targetCellHeight="2"
-    android:minResizeWidth="90dp"
-    android:minResizeHeight="90dp"
+    android:minWidth="250dp"
+    android:minHeight="250dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="4"
+    android:minResizeWidth="180dp"
+    android:minResizeHeight="180dp"
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="0"
     android:initialLayout="@layout/widget_clock"
