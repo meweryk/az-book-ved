@@ -6,6 +6,7 @@ import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.net.Uri;
+import android.provider.AlarmClock;
 import android.os.Build;
 import android.os.Environment;
 import android.provider.MediaStore;
@@ -31,6 +32,8 @@ import io.github.meweryk.znaki.clock.ClockWidget;
  * Мост сайта к Android (window.Capacitor.Plugins.Znaki):
  * setClock — пояс и начало суток для виджета (из настроек календаря);
  * pinWidget — поставить виджет часов на главный экран;
+ * setAlarm — системный будильник (часы телефона) на час:минуту с подписью часа Круголѣта;
+ * launchTarget — открыто ли приложение колокольчиком виджета (тогда сайт показывает панель будильника);
  * saveFile — сохранить экспорт (CSV, резервную копию) в «Загрузки/Книга знаков» и предложить «Поделиться».
  */
 @CapacitorPlugin(name = "Znaki")
@@ -56,6 +59,40 @@ public class ZnakiPlugin extends Plugin {
         ClockData.save(getContext(), o, s);
         ClockWidget.updateAll(getContext());
         call.resolve();
+    }
+
+    /** Что открыть при запуске: "alarm" — если нажали колокольчик на виджете (один раз) */
+    private static volatile String pendingTarget = null;
+
+    public static void setPendingTarget(String target) { pendingTarget = target; }
+
+    @PluginMethod
+    public void launchTarget(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("target", pendingTarget);
+        pendingTarget = null;
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void setAlarm(PluginCall call) {
+        Integer h = call.getInt("hour"), m = call.getInt("minutes");
+        if (h == null || m == null || h < 0 || h > 23 || m < 0 || m > 59) { call.reject("Неверное время"); return; }
+        String msg = call.getString("message", "");
+        if (msg.length() > 120) msg = msg.substring(0, 120);
+        Intent i = new Intent(AlarmClock.ACTION_SET_ALARM);
+        i.putExtra(AlarmClock.EXTRA_HOUR, h);
+        i.putExtra(AlarmClock.EXTRA_MINUTES, m);
+        i.putExtra(AlarmClock.EXTRA_MESSAGE, msg);
+        i.putExtra(AlarmClock.EXTRA_SKIP_UI, true);
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            if (getActivity() != null) getActivity().startActivity(i);
+            else getContext().startActivity(i);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("На телефоне нет приложения «Часы», которое принимает будильники");
+        }
     }
 
     private boolean canPin() {

@@ -22,6 +22,8 @@ import io.github.meweryk.znaki.R;
  */
 public class ClockWidget extends AppWidgetProvider {
     public static final String ACTION_TICK = "io.github.meweryk.znaki.CLOCK_TICK";
+    /** Что открыть в приложении: "alarm" — панель будильника (колокольчик в углу виджета) */
+    public static final String EXTRA_TARGET = "zn_target";
     private static final int SIZE = 720;
 
     @Override
@@ -47,7 +49,8 @@ public class ClockWidget extends AppWidgetProvider {
             || Intent.ACTION_TIME_CHANGED.equals(a)
             || Intent.ACTION_TIMEZONE_CHANGED.equals(a)
             || Intent.ACTION_BOOT_COMPLETED.equals(a)
-            || Intent.ACTION_MY_PACKAGE_REPLACED.equals(a)) {
+            || Intent.ACTION_MY_PACKAGE_REPLACED.equals(a)
+            || AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED.equals(a)) {
             updateAll(ctx);
             return;
         }
@@ -67,7 +70,14 @@ public class ClockWidget extends AppWidgetProvider {
         int start = ClockData.dayStartMin(ctx);
         long now = System.currentTimeMillis();
         KrugoletTime s = KrugoletTime.at(now, off, start);
-        Bitmap bmp = ClockRenderer.render(s, ClockData.get(ctx), SIZE);
+        // Ближайший будильник телефона (любого приложения «Часы») — метка на круге часов, если он в ближайшие сутки
+        KrugoletTime alarm = null;
+        AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+        AlarmManager.AlarmClockInfo next = am == null ? null : am.getNextAlarmClock();
+        if (next != null && next.getTriggerTime() > now && next.getTriggerTime() - now < 86400000L) {
+            alarm = KrugoletTime.at(next.getTriggerTime(), off, start);
+        }
+        Bitmap bmp = ClockRenderer.render(s, alarm, ClockData.get(ctx), SIZE);
 
         RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_clock);
         try {
@@ -83,6 +93,10 @@ public class ClockWidget extends AppWidgetProvider {
         open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         rv.setOnClickPendingIntent(R.id.widget_clock_image,
             PendingIntent.getActivity(ctx, 0, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+        Intent bell = new Intent(ctx, MainActivity.class).putExtra(EXTRA_TARGET, "alarm");
+        bell.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        rv.setOnClickPendingIntent(R.id.widget_clock_bell,
+            PendingIntent.getActivity(ctx, 2, bell, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
         AppWidgetManager.getInstance(ctx).updateAppWidget(ids, rv);
 
         schedule(ctx, now + KrugoletTime.msToNextPart(now, off, start));

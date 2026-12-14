@@ -27,7 +27,8 @@ public final class ClockRenderer {
     private static final float M_OUT = 146, M_IN = 123, W_OUT = 121, W_IN = 101, D_OUT = 99, H_OUT = 76, H_IN = 55;
     private static final float D_R = 157, D_DOT = 8.2f;
 
-    public static Bitmap render(KrugoletTime s, ClockData data, int size) {
+    /** @param alarm ближайший будильник в ближайшие сутки (или null) */
+    public static Bitmap render(KrugoletTime s, KrugoletTime alarm, ClockData data, int size) {
         Bitmap bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(bmp);
         float k = size / 336f;
@@ -124,6 +125,16 @@ public final class ClockRenderer {
         c.drawPath(tip, fill);
         c.restore();
 
+        // Будильник: красная точка на кольце часов в его месте суток и «⏰ 3.072» в центре
+        if (alarm != null) {
+            float[] p = pt(H_OUT - 3.5f, (float) (alarm.secInDay / 86400.0 * 360.0));
+            fill.setColor(CINNABAR);
+            c.drawCircle(p[0], p[1], 3.4f, fill);
+            stroke.setColor(REST_BIG_TEXT);
+            stroke.setStrokeWidth(0.8f);
+            c.drawCircle(p[0], p[1], 3.4f, stroke);
+        }
+
         // Центр: название часа, «час.части», число и месяц
         text.setColor(GOLD);
         text.setTextSize(13f);
@@ -136,6 +147,11 @@ public final class ClockRenderer {
         text.setColor(INK_SOFT);
         text.setTextSize(8.4f);
         c.drawText(s.day + " " + data.month(s.monthIdx), 0, 27, text);
+        if (alarm != null) {
+            text.setColor(CINNABAR);
+            text.setTextSize(8f);
+            c.drawText("\u23F0 " + alarm.hourParts(), 0, 39, text);
+        }
         return bmp;
     }
 

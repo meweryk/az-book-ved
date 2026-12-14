@@ -4,4 +4,5 @@
     <string name="title_activity_main">Книга знаків</string>
     <string name="widget_clock_name">Годинник Круголѣта</string>
     <string name="widget_clock_desc">Година, частини години, день і місяць Круголѣта Числобога</string>
+    <string name="widget_alarm">Будильник за годинником Круголѣта</string>
 </resources>

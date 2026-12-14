@@ -1,5 +1,6 @@
 package io.github.meweryk.znaki;
 
+import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.core.splashscreen.SplashScreen;
@@ -16,7 +17,17 @@ public class MainActivity extends BridgeActivity {
         SplashScreen.installSplashScreen(this);
         registerPlugin(ZnakiPlugin.class);
         registerPlugin(ZnUpdatePlugin.class);
+        ZnakiPlugin.setPendingTarget(getIntent() == null ? null : getIntent().getStringExtra(ClockWidget.EXTRA_TARGET));
         super.onCreate(savedInstanceState);
+    }
+
+    // Приложение уже открыто, а нажали колокольчик на виджете: сразу показываем будильник
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (intent != null && "alarm".equals(intent.getStringExtra(ClockWidget.EXTRA_TARGET)) && getBridge() != null) {
+            getBridge().triggerWindowJSEvent("znakiOpenAlarm");
+        }
     }
 
     @Override

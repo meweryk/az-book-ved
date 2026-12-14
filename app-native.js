@@ -6,7 +6,8 @@
    • експорт CSV і резервна копія зберігаються в «Завантаження/Книга знаков»
      і одразу пропонують «Поділитися» (файл можна передати на ПК чи інший телефон);
    • пояс і початок доби з налаштувань календаря передаються віджету годинника;
-   • у меню — «Віджет годинника на екран» і «Перевірити оновлення».
+   • у меню — «Віджет годинника на екран» і «Перевірити оновлення»;
+   • будильник: година і частина Круголѣта → системний будильник телефону.
    ============================================================ */
 (function () {
   'use strict';
@@ -93,6 +94,18 @@
     }
   }
 
+  // Системний будильник (годинник телефону) на годину:хвилину
+  function setAlarm(hour, minutes, message) {
+    if (!isApp || !P.Znaki) return Promise.reject(new Error('no app'));
+    return P.Znaki.setAlarm({ hour, minutes, message });
+  }
+
+  // Дзвіночок на віджеті відкриває застосунок одразу на панелі «Година Круголѣта → наш час»
+  function openAlarm() {
+    document.querySelector('.nav-btn[data-page="home"]')?.click();
+    setTimeout(() => window.homeClock && window.homeClock.showAlarm(), 300);
+  }
+
   function setupMenu() {
     const web = document.querySelectorAll('.nav-web-only');
     const app = document.querySelectorAll('.nav-app-only');
@@ -106,9 +119,13 @@
   async function start() {
     setupMenu();
     if (isApp && window.kolyadaCore && await window.kolyadaCore.ready()) syncClock();
+    if (isApp && P.Znaki) {
+      window.addEventListener('znakiOpenAlarm', openAlarm);
+      P.Znaki.launchTarget().then(r => { if (r && r.target === 'alarm') openAlarm(); }).catch(() => {});
+    }
   }
 
-  window.znakiApp = { isApp, saveText, syncClock };
+  window.znakiApp = { isApp, saveText, syncClock, setAlarm };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();

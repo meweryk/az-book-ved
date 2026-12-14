@@ -15,6 +15,7 @@ https://github.com/meweryk/az-book-ved/releases/latest/download/znaki.apk — у
 | Расчёт времени виджета (тот же, что `toSlavic` в `kolyadaDar.js`) | `clock/KrugoletTime.java`, проверка: `node app/tools/check-widget-time.mjs` |
 | Рисунок часов (кольца и цвета как в `clock.js` / `vedic.css`) | `clock/ClockRenderer.java` |
 | Сохранение экспорта в «Загрузки/Книга знаков» + «Поделиться», закрепление виджета, настройки часов | `bridge/ZnakiPlugin.java` (JS: `app-native.js` в корне) |
+| Будильник: колокольчик виджета открывает панель под часами (`clock.js`), `setAlarm` передаёт время в системные «Часы» (`AlarmClock.ACTION_SET_ALARM`) | `bridge/ZnakiPlugin.java`, `MainActivity.java` |
 | Обновление внутри приложения (только хосты GitHub, сверка подписи перед установкой) | `update/ZnUpdatePlugin.java` |
 
 Виджет перерисовывается в начале каждой части часа (37,5 с) будильником без пробуждения телефона:
