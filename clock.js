@@ -79,7 +79,7 @@
 
   let months = [], weekdays = [], hours = [], days = [], daysGroup, daysCount = 0;
   let partHand, secHand, centerName, centerNum, centerTime;
-  let lastText = '', lastDays = '';
+  let lastText = '', lastDays = '', daysState = null, tip = null, tipDay = 0, tipTimer = null;
   const D_R = 157, D_DOT = 8.2;
 
   function build(data) {
@@ -88,6 +88,7 @@
     root.appendChild(svg);
     el('circle', { r: 167, class: 'kclock-bg' }, svg);
     daysGroup = el('g', { class: 'k-days' }, svg);
+    daysGroup.addEventListener('click', onDayClick);
     months = ring(el('g', {}, svg), 'k-month', 9, R.mIn, R.mOut, { arc: data.months.map(m => m.name) }, 11.5, 'kcm');
     weekdays = ring(el('g', {}, svg), 'k-week', 9, R.wIn, R.wOut, { arc: data.weekdays.map(w => w.name) }, 8.6, 'kcw');
     // Циферблат 144 частин години
@@ -116,6 +117,11 @@
     centerNum = el('text', { y: 8, class: 'k-c-num', 'text-anchor': 'middle' }, svg);
     centerTime = el('text', { y: 27, class: 'k-c-time', 'text-anchor': 'middle' }, svg);
 
+
+    tip = document.createElement('div');
+    tip.className = 'kday-tip';
+    tip.hidden = true;
+    root.appendChild(tip);
 
     info = document.createElement('div');
     info.className = 'kclock-info';
@@ -146,6 +152,8 @@
     const key = `${s.year}|${s.monthIdx}|${s.day}`;
     if (key === lastDays) return;
     lastDays = key;
+    daysState = s;
+    hideTip();
     daysGroup.innerHTML = '';
     days = [];
     daysCount = s.monthDays;
@@ -157,13 +165,54 @@
       else if (wd === 2 || wd === 6) cls.push('rest'); // Третейникъ, Седмица
       if (d < s.day) cls.push('past');
       if (d === s.day) cls.push('on');
-      const g = el('g', { class: cls.join(' ') }, daysGroup);
+      // Натискати можна лише на червоні й світлі точки (дні відпочинку)
+      if (wd === 8 || ((wd === 2 || wd === 6) && d >= s.day)) cls.push('tap');
+      const g = el('g', { class: cls.join(' '), 'data-d': d, 'data-wd': wd }, daysGroup);
       const [x, y] = pt(D_R, (d - 1) * step);
       el('circle', { cx: x, cy: y, r: D_DOT }, g);
       const tx = el('text', { x, y, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, g);
       tx.textContent = d;
     }
   }
+
+  // Підказка до числа місяця: «20 Бейлетъ · Неделя» і, якщо треба, «день відпочинку»
+  function hideTip() {
+    if (!tip) return;
+    tip.hidden = true;
+    tipDay = 0;
+    clearTimeout(tipTimer);
+  }
+
+  function onDayClick(e) {
+    const g = e.target.closest('.k-day.tap');
+    if (!g || !daysState) return;
+    e.stopPropagation();
+    const d = +g.dataset.d, wd = +g.dataset.wd;
+    if (tipDay === d && !tip.hidden) { hideTip(); return; }
+    const data = window.kolyadaCore.data;
+    const tr = v => (window.dataTr ? dataTr.tr(v) : v);
+    const notes = [];
+    if (d === daysState.day) notes.push(t('clock.today'));
+    if (wd === 8) notes.push(t('clock.restBig'));
+    else if (wd === 2 || wd === 6) notes.push(t('clock.rest'));
+    tip.innerHTML = `<b>${esc(tr(data.weekdays[wd].name))} · ${d} ${esc(daysState.month)}</b>` +
+      (notes.length ? `<span>${esc(notes.join(' · '))}</span>` : '');
+    tip.hidden = false;
+    tipDay = d;
+    // Ставимо над точкою, у межах годинника
+    const box = root.getBoundingClientRect(), dot = g.getBoundingClientRect();
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = dot.left + dot.width / 2 - box.left - w / 2;
+    x = Math.max(4, Math.min(x, box.width - w - 4));
+    let y = dot.top - box.top - h - 6;
+    if (y < 0) y = dot.bottom - box.top + 6;
+    tip.style.left = `${x}px`;
+    tip.style.top = `${y}px`;
+    clearTimeout(tipTimer);
+    tipTimer = setTimeout(hideTip, 5000);
+  }
+
+  document.addEventListener('click', e => { if (tip && !tip.hidden && !tip.contains(e.target)) hideTip(); });
 
   function render() {
     const core = window.kolyadaCore;
@@ -232,7 +281,7 @@
     if (!timer) timer = requestAnimationFrame(frame);
   }
 
-  document.addEventListener('langchange', () => { lastKey = ''; lastText = ''; tick(); });
+  document.addEventListener('langchange', () => { lastKey = ''; lastText = ''; hideTip(); tick(); });
   document.addEventListener('visibilitychange', tick);
   document.addEventListener('datatrready', () => { lastKey = ''; tick(); });
   window.homeClock = { refresh: () => { lastKey = ''; lastText = ''; lastDays = ''; tick(); } };
