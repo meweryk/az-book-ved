@@ -20,8 +20,9 @@ import io.github.meweryk.znaki.R;
 /**
  * Виджет «Часы Круголѣта» на главном экране.
  * Циферблат (кольца, числа, центр) перерисовывается в начале каждой части часа (37,5 с),
- * золотая стрелка — прозрачной картинкой каждые 5 с, красную плавно вращает сам рабочий стол
- * (анимация ProgressBar, см. app/scripts/gen-widget-hands.mjs), приложение лишь сверяет её раз в 15 с.
+ * золотая стрелка — прозрачной картинкой, красную плавно вращает сам рабочий стол
+ * (анимация ProgressBar, см. app/scripts/gen-widget-hands.mjs); раз в 10 с виджет обновляется целиком
+ * и стрелка вставляется заново с точным углом.
  * Будильник без пробуждения (RTC): при выключенном экране ничего не считается и батарея не тратится,
  * при включении часы сразу догоняют время.
  * Нажатие на часы открывает приложение, колокольчик в углу — панель будильника.
@@ -32,10 +33,6 @@ public class ClockWidget extends AppWidgetProvider {
     public static final String EXTRA_TARGET = "zn_target";
     private static final int DIAL_SIZE = 900;
     private static final int HANDS_SIZE = 600;
-
-    /** Когда красную стрелку последний раз выставляли заново (её крутит рабочий стол, иногда сверяем) */
-    private static long lastSecSync = 0;
-    private static final long SEC_RESYNC_MS = 15000;
 
     /** Что сейчас нарисовано на циферблате; пока не изменилось — обновляется только золотая стрелка */
     private static String lastDialKey = null;
@@ -119,49 +116,49 @@ public class ClockWidget extends AppWidgetProvider {
         }
         hands.recycle();
 
-        boolean resync = now - lastSecSync >= SEC_RESYNC_MS;
-        if (dialKey.equals(lastDialKey) && lastDialUri != null && handsUri != null) {
-            // Только стрелки: остальное на виджете не трогаем
-            RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_clock);
-            rv.setImageViewUri(R.id.widget_clock_hands, handsUri);
-            if (resync) putSecHand(ctx, rv, s);
-            mgr.partiallyUpdateAppWidget(ids, rv);
-        } else {
-            Bitmap dial = ClockRenderer.render(s, alarm, ClockData.get(ctx), DIAL_SIZE);
-            android.net.Uri dialUri = null;
+        // Всегда полное обновление. Частичное нельзя: система склеивает его с прошлым полным, рабочий стол
+        // заново применяет весь виджет — и красная стрелка перезапускается со старого угла (так и было в 1.20.2–1.20.4).
+        // Циферблат перерисовывается только в начале новой части, иначе подставляется тот же файл (не перечитывается).
+        Bitmap dial = null;
+        android.net.Uri dialUri = lastDialUri;
+        if (!dialKey.equals(lastDialKey) || dialUri == null) {
+            dial = ClockRenderer.render(s, alarm, ClockData.get(ctx), DIAL_SIZE);
             try {
                 dialUri = WidgetImageProvider.publish(ctx, dial, false);
-            } catch (Exception ignored) { }
-            String desc = ClockData.get(ctx).hourName(s.hour - 1) + " " + s.hourParts() + ", " + s.day + " " + ClockData.get(ctx).month(s.monthIdx);
-            for (int id : ids) {
-                RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_clock);
-                if (dialUri != null) rv.setImageViewUri(R.id.widget_clock_image, dialUri);
-                else rv.setImageViewBitmap(R.id.widget_clock_image, Bitmap.createScaledBitmap(dial, 300, 300, true));
-                if (handsUri != null) rv.setImageViewUri(R.id.widget_clock_hands, handsUri);
-                rv.setContentDescription(R.id.widget_clock_image, desc);
-                putSecHand(ctx, rv, s);
-                squarePadding(ctx, mgr, id, rv);
-                Intent open = new Intent(ctx, MainActivity.class);
-                open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                rv.setOnClickPendingIntent(R.id.widget_clock_image,
-                    PendingIntent.getActivity(ctx, 0, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
-                Intent bell = new Intent(ctx, MainActivity.class).putExtra(EXTRA_TARGET, "alarm");
-                bell.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                rv.setOnClickPendingIntent(R.id.widget_clock_bell,
-                    PendingIntent.getActivity(ctx, 2, bell, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
-                mgr.updateAppWidget(id, rv);
+            } catch (Exception e) {
+                dialUri = null;
             }
-            dial.recycle();
-            lastDialKey = dialUri != null ? dialKey : null;
-            lastDialUri = dialUri;
         }
+        String desc = ClockData.get(ctx).hourName(s.hour - 1) + " " + s.hourParts() + ", " + s.day + " " + ClockData.get(ctx).month(s.monthIdx);
+        for (int id : ids) {
+            RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_clock);
+            if (dialUri != null) rv.setImageViewUri(R.id.widget_clock_image, dialUri);
+            else if (dial != null) rv.setImageViewBitmap(R.id.widget_clock_image, Bitmap.createScaledBitmap(dial, 300, 300, true));
+            if (handsUri != null) rv.setImageViewUri(R.id.widget_clock_hands, handsUri);
+            rv.setContentDescription(R.id.widget_clock_image, desc);
+            putSecHand(ctx, rv, s);
+            squarePadding(ctx, mgr, id, rv);
+            Intent open = new Intent(ctx, MainActivity.class);
+            open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            rv.setOnClickPendingIntent(R.id.widget_clock_image,
+                PendingIntent.getActivity(ctx, 0, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+            Intent bell = new Intent(ctx, MainActivity.class).putExtra(EXTRA_TARGET, "alarm");
+            bell.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            rv.setOnClickPendingIntent(R.id.widget_clock_bell,
+                PendingIntent.getActivity(ctx, 2, bell, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+            mgr.updateAppWidget(id, rv);
+        }
+        if (dial != null) dial.recycle();
+        lastDialKey = dialUri != null ? dialKey : null;
+        lastDialUri = dialUri;
 
-        // Красную стрелку крутит рабочий стол сам, приложению достаточно изредка сверять её и двигать
-        // золотую: при включённом экране — каждые 5 с, при выключенном — каждые 30 с (если телефон спит,
-        // будильник RTC сработает сразу при включении экрана)
+        // Красную стрелку крутит рабочий стол сам. Раз в 10 с (при включённом экране) вставляем её заново
+        // с точным углом: после возврата на главный экран из другого приложения рабочий стол запускает
+        // анимацию с начала, и так она быстро встаёт на место. При выключенном экране — раз в 30 с
+        // (если телефон спит, будильник RTC сработает сразу при включении экрана).
         PowerManager pm = (PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
         boolean on = pm == null || pm.isInteractive();
-        long wait = on ? 5000 : 30000;
+        long wait = on ? 10000 : 30000;
         schedule(ctx, now + wait);
     }
 
@@ -176,7 +173,6 @@ public class ClockWidget extends AppWidgetProvider {
         int k = (int) Math.round(inPart / KrugoletTime.PART_SEC * n) % n;
         rv.removeAllViews(R.id.widget_sec_box);
         rv.addView(R.id.widget_sec_box, new RemoteViews(ctx.getPackageName(), SecPhases.LAYOUTS[k]));
-        lastSecSync = System.currentTimeMillis();
     }
 
     /**
