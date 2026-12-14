@@ -114,6 +114,12 @@
     if (!isApp) return;
     document.getElementById('navWidgetBtn')?.addEventListener('click', pinWidget);
     document.getElementById('navUpdateBtn')?.addEventListener('click', e => checkUpdates(e.currentTarget));
+    // Ссылка на веб-версию: всегда во внешнем браузере, а не внутри приложения
+    document.getElementById('navWebLink')?.addEventListener('click', e => {
+      if (!P.Znaki) return;
+      e.preventDefault();
+      P.Znaki.openUrl({ url: e.currentTarget.href }).catch(() => { window.open(e.currentTarget.href, '_blank'); });
+    });
   }
 
   async function start() {

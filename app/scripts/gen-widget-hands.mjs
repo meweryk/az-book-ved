@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const PHASES = 60;
+export const PHASES = 120;
 const RES = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../android/app/src/main/res');
 const pad = n => String(n).padStart(2, '0');
 

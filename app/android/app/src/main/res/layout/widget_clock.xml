@@ -31,10 +31,10 @@
 
     <ImageView
         android:id="@+id/widget_clock_bell"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
         android:layout_gravity="bottom|end"
-        android:padding="8dp"
+        android:padding="6dp"
         android:background="@drawable/widget_bell_bg"
         android:src="@drawable/ic_widget_bell"
         android:contentDescription="@string/widget_alarm" />

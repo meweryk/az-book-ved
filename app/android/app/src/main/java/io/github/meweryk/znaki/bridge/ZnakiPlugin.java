@@ -34,6 +34,7 @@ import io.github.meweryk.znaki.clock.ClockWidget;
  * pinWidget — поставить виджет часов на главный экран;
  * setAlarm — системный будильник (часы телефона) на час:минуту с подписью часа Круголѣта;
  * launchTarget — открыто ли приложение колокольчиком виджета (тогда сайт показывает панель будильника);
+ * openUrl — открыть веб-версию сайта во внешнем браузере (только https://meweryk.github.io/);
  * saveFile — сохранить экспорт (CSV, резервную копию) в «Загрузки/Книга знаков» и предложить «Поделиться».
  */
 @CapacitorPlugin(name = "Znaki")
@@ -48,6 +49,24 @@ public class ZnakiPlugin extends Plugin {
         r.put("versionCode", BuildConfig.VERSION_CODE);
         r.put("canPinWidget", canPin());
         call.resolve(r);
+    }
+
+    @PluginMethod
+    public void openUrl(PluginCall call) {
+        String url = call.getString("url", "");
+        if (url == null || !url.startsWith("https://meweryk.github.io/")) {
+            call.reject("bad url");
+            return;
+        }
+        try {
+            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            i.addCategory(Intent.CATEGORY_BROWSABLE);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("no browser", e);
+        }
     }
 
     @PluginMethod
