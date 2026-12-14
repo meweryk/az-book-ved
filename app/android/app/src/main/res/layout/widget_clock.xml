@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Часы во весь виджет (нажатие открывает приложение); колокольчик в углу — будильник -->
+<!-- Циферблат и стрелки — две картинки друг на друге (стрелки обновляются каждую секунду).
+     Нажатие на часы открывает приложение; колокольчик в углу квадрата у круга — будильник.
+     Поля корня подбираются в ClockWidget так, чтобы область была квадратной. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_clock_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:padding="2dp">
@@ -10,16 +13,22 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:scaleType="fitCenter"
-        android:adjustViewBounds="true"
         android:src="@drawable/widget_preview"
         android:contentDescription="@string/widget_clock_name" />
 
     <ImageView
+        android:id="@+id/widget_clock_hands"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitCenter"
+        android:importantForAccessibility="no" />
+
+    <ImageView
         android:id="@+id/widget_clock_bell"
-        android:layout_width="34dp"
-        android:layout_height="34dp"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
         android:layout_gravity="bottom|end"
-        android:padding="7dp"
+        android:padding="8dp"
         android:background="@drawable/widget_bell_bg"
         android:src="@drawable/ic_widget_bell"
         android:contentDescription="@string/widget_alarm" />

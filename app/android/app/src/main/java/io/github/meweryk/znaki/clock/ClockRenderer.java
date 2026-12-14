@@ -11,7 +11,7 @@ import android.graphics.Typeface;
 /**
  * Рисует часы Круголѣта для виджета — те же кольца и цвета, что clock.js / vedic.css:
  * числа месяца, 9 месяцев, 9 дней седмицы, циферблат 144 частей, 16 часов,
- * золотая стрелка (часть часа), в центре название часа и «час.части».
+ * в центре название часа и «час.части». Стрелки рисует renderHands() отдельно.
  * Координаты как в SVG сайта (viewBox −168…168), затем масштаб под размер картинки.
  */
 public final class ClockRenderer {
@@ -107,24 +107,6 @@ public final class ClockRenderer {
         stroke.setStrokeWidth(1f);
         c.drawCircle(0, 0, H_IN - 2, stroke);
 
-        // Золотая стрелка — часть часа (оборот за 1,5 часа)
-        double inHour = s.secInDay % KrugoletTime.HOUR_SEC;
-        c.save();
-        c.rotate((float) (inHour / KrugoletTime.HOUR_SEC * 360.0));
-        stroke.setColor(GOLD);
-        stroke.setStrokeWidth(2.4f);
-        stroke.setStrokeCap(Paint.Cap.ROUND);
-        c.drawLine(0, -H_IN + 3, 0, -D_OUT + 1, stroke);
-        stroke.setStrokeCap(Paint.Cap.BUTT);
-        Path tip = new Path();
-        tip.moveTo(0, -D_OUT + 1);
-        tip.lineTo(-3.2f, -D_OUT + 8);
-        tip.lineTo(3.2f, -D_OUT + 8);
-        tip.close();
-        fill.setColor(GOLD);
-        c.drawPath(tip, fill);
-        c.restore();
-
         // Будильник: красная точка на кольце часов в его месте суток и «⏰ 3.072» в центре
         if (alarm != null) {
             float[] p = pt(H_OUT - 3.5f, (float) (alarm.secInDay / 86400.0 * 360.0));
@@ -155,6 +137,48 @@ public final class ClockRenderer {
         return bmp;
     }
 
+    /**
+     * Стрелки отдельной прозрачной картинкой поверх циферблата (её можно обновлять каждую секунду):
+     * золотая — часть часа (оборот за 1,5 часа), красная — ход внутри части (оборот за 37,5 с), как на сайте.
+     */
+    public static Bitmap renderHands(KrugoletTime s, int size) {
+        Bitmap bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bmp);
+        float k = size / 336f;
+        c.translate(size / 2f, size / 2f);
+        c.scale(k, k);
+        Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+        stroke.setStyle(Paint.Style.STROKE);
+        stroke.setStrokeCap(Paint.Cap.ROUND);
+        Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        double inHour = s.secInDay % KrugoletTime.HOUR_SEC;
+        double inPart = inHour % KrugoletTime.PART_SEC;
+
+        c.save();
+        c.rotate((float) (inHour / KrugoletTime.HOUR_SEC * 360.0));
+        stroke.setColor(GOLD);
+        stroke.setStrokeWidth(2.4f);
+        c.drawLine(0, -H_IN + 3, 0, -D_OUT + 1, stroke);
+        Path tip = new Path();
+        tip.moveTo(0, -D_OUT + 1);
+        tip.lineTo(-3.2f, -D_OUT + 8);
+        tip.lineTo(3.2f, -D_OUT + 8);
+        tip.close();
+        fill.setColor(GOLD);
+        c.drawPath(tip, fill);
+        c.restore();
+
+        c.save();
+        c.rotate((float) (inPart / KrugoletTime.PART_SEC * 360.0));
+        stroke.setColor(CINNABAR);
+        stroke.setStrokeWidth(1f);
+        c.drawLine(0, -H_IN + 3, 0, -D_OUT, stroke);
+        fill.setColor(CINNABAR);
+        c.drawCircle(0, -D_OUT + 3, 2.2f, fill);
+        c.restore();
+        return bmp;
+    }
+
     private static float[] pt(float r, float deg) {
         double a = Math.toRadians(deg - 90);
         return new float[] { (float) (r * Math.cos(a)), (float) (r * Math.sin(a)) };
@@ -163,6 +187,37 @@ public final class ClockRenderer {
     private static void centered(Canvas c, String s, float x, float y, Paint p) {
         Paint.FontMetrics fm = p.getFontMetrics();
         c.drawText(s, x, y - (fm.ascent + fm.descent) / 2f, p);
+    }
+
+    /**
+     * Подпись по дуге, буква за буквой (как textPath на сайте): по центру сектора, базовая линия на радиусе r.
+     * В нижней половине — против часовой стрелки и «головой» к центру, чтобы читалась слева направо.
+     */
+    private static void arcText(Canvas c, String label, float r, float midDeg, boolean flip, Paint p) {
+        if (label.isEmpty()) return;
+        Paint.Align was = p.getTextAlign();
+        p.setTextAlign(Paint.Align.CENTER);
+        float[] w = new float[label.length()];
+        p.getTextWidths(label, w);
+        float total = 0;
+        for (float x : w) total += x;
+        double degPerUnit = Math.toDegrees(1.0 / r);
+        float pos = -total / 2f;
+        for (int i = 0; i < label.length(); i++) {
+            float centerOff = pos + w[i] / 2f;
+            pos += w[i];
+            float deg = (float) (midDeg + (flip ? -1 : 1) * centerOff * degPerUnit);
+            c.save();
+            if (flip) {
+                c.rotate(deg + 180f);
+                c.drawText(label, i, i + 1, 0, r, p);
+            } else {
+                c.rotate(deg);
+                c.drawText(label, i, i + 1, 0, -r, p);
+            }
+            c.restore();
+        }
+        p.setTextAlign(was);
     }
 
     private static Path sector(float r1, float r2, float a1, float a2) {
@@ -197,13 +252,7 @@ public final class ClockRenderer {
                 boolean flip = midA > 90 && midA < 270;
                 // Подпись по дуге; в нижней половине — в обратную сторону, чтобы не вверх ногами
                 float r = mid + (flip ? fontSize * 0.36f : -fontSize * 0.36f);
-                RectF box = new RectF(-r, -r, r, r);
-                Path lp = new Path();
-                if (flip) lp.addArc(box, a2 - 90, -(a2 - a1));
-                else lp.addArc(box, a1 - 90, a2 - a1);
-                // Как textPath с startOffset 50%: середина подписи — в середине дуги
-                float half = (float) (r * Math.toRadians(a2 - a1) / 2.0);
-                c.drawTextOnPath(label, lp, half, 0, text);
+                arcText(c, label, r, (a1 + a2) / 2f, flip, text);
             } else {
                 float[] p = pt(mid, (a1 + a2) / 2f);
                 centered(c, label, p[0], p[1], text);

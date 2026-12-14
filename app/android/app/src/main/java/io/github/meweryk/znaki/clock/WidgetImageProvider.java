@@ -14,13 +14,13 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 
 /**
- * Отдаёт рабочему столу картинку часов (только чтение, только два файла clock-a.png / clock-b.png).
+ * Отдаёт рабочему столу картинки часов (только чтение, только файлы циферблата и стрелок).
  * Картинка передаётся адресом, а не самим изображением: так нет предела размера
  * у передачи между процессами, и часы остаются чёткими на больших экранах.
  */
 public class WidgetImageProvider extends ContentProvider {
-    private static final String[] NAMES = { "clock-a.png", "clock-b.png" };
-    private static int turn = 0;
+    private static final String[] NAMES = { "clock-a.png", "clock-b.png", "hands-a.png", "hands-b.png" };
+    private static int turnDial = 0, turnHands = 0;
 
     public static String authority(Context ctx) {
         return ctx.getPackageName() + ".widgetimg";
@@ -33,14 +33,19 @@ public class WidgetImageProvider extends ContentProvider {
         return d;
     }
 
-    /** Сохраняет картинку попеременно в два файла и возвращает новый адрес (рабочий стол перечитает) */
-    public static synchronized Uri publish(Context ctx, Bitmap bmp) throws IOException {
-        turn = 1 - turn;
-        File f = new File(dir(ctx), NAMES[turn]);
+    /**
+     * Сохраняет картинку попеременно в два файла и возвращает новый адрес (рабочий стол перечитает).
+     * @param hands true — стрелки (обновляются каждую секунду), false — циферблат
+     */
+    public static synchronized Uri publish(Context ctx, Bitmap bmp, boolean hands) throws IOException {
+        int idx;
+        if (hands) { turnHands = 1 - turnHands; idx = 2 + turnHands; }
+        else { turnDial = 1 - turnDial; idx = turnDial; }
+        File f = new File(dir(ctx), NAMES[idx]);
         try (FileOutputStream os = new FileOutputStream(f)) {
             bmp.compress(Bitmap.CompressFormat.PNG, 100, os);
         }
-        return new Uri.Builder().scheme("content").authority(authority(ctx)).appendPath(NAMES[turn])
+        return new Uri.Builder().scheme("content").authority(authority(ctx)).appendPath(NAMES[idx])
             .appendQueryParameter("t", String.valueOf(System.currentTimeMillis())).build();
     }
 
