@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Циферблат и стрелки — две картинки друг на друге (стрелки обновляются каждую секунду).
+<!-- Циферблат, золотая стрелка (картинки) и красная стрелка (анимация рабочего стола) друг на друге.
      Нажатие на часы открывает приложение; колокольчик в углу квадрата у круга — будильник.
      Поля корня подбираются в ClockWidget так, чтобы область была квадратной. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -22,6 +22,12 @@
         android:layout_height="match_parent"
         android:scaleType="fitCenter"
         android:importantForAccessibility="no" />
+
+    <!-- Красная стрелка: сюда вставляется widget_sec_NN (её плавно вращает сам рабочий стол) -->
+    <FrameLayout
+        android:id="@+id/widget_sec_box"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
 
     <ImageView
         android:id="@+id/widget_clock_bell"

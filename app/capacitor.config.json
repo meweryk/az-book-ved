@@ -1,6 +1,6 @@
 {
   "appId": "io.github.meweryk.znaki",
-  "appName": "Книга знаков",
+  "appName": "Знаки",
   "webDir": "www",
   "android": {
     "allowMixedContent": false,

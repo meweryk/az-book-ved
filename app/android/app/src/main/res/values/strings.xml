@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Книга знаков</string>
-    <string name="title_activity_main">Книга знаков</string>
+    <string name="app_name">Знаки</string>
+    <string name="title_activity_main">Знаки</string>
     <string name="package_name">io.github.meweryk.znaki</string>
     <string name="custom_url_scheme">io.github.meweryk.znaki</string>
     <string name="widget_clock_name">Часы Круголѣта</string>
