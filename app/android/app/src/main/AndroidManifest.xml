@@ -2,16 +2,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Сеть нужна только кнопке «Проверить обновления» (ZnUpdatePlugin): запрос версии и скачивание APK
-         с GitHub по HTTPS. Страницы и данные в сеть ничего не отправляют; всё приложение внутри APK. -->
+    <!-- Сеть нужна только кнопке «Проверить обновления» (ZnUpdatePlugin): запрос номера версии
+         с GitHub по HTTPS. Новую версию скачивает и ставит браузер и установщик Android, поэтому
+         разрешения «устанавливать приложения» у «Знаков» нет. -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Установка скачанного обновления (Android спросит разрешение один раз) -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Виджет часов: точный ход стрелки по частям часа (будильник без пробуждения телефона) -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
-    <!-- После перезагрузки телефона виджет снова идёт сам -->
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Будильник по часам Круголѣта ставится в системные «Часы» телефона -->
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
 
@@ -57,7 +54,6 @@
             android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />

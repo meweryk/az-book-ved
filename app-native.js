@@ -61,7 +61,7 @@
     }
   }
 
-  // Оновлення: ZnUpdate дізнається версію з релізів GitHub, завантажує APK, звіряє підпис і відкриває встановлення
+  // Оновлення: ZnUpdate дізнається версію з релізів GitHub і відкриває завантаження APK у браузері
   async function checkUpdates(btn) {
     const Up = P.ZnUpdate;
     if (!Up) return;
@@ -69,7 +69,6 @@
     const done = () => { btn.disabled = false; btn.textContent = label; };
     btn.disabled = true;
     btn.textContent = tr('upd.checking');
-    let sub = null;
     try {
       const r = await Up.check();
       if (!r.available) { done(); say(tr('upd.latest', { name: r.currentName, code: r.currentCode })); return; }
@@ -78,19 +77,13 @@
         name: r.latestName, code: r.latestCode, mb, cur: r.currentName, curCode: r.currentCode
       }), { ok: tr('upd.install') });
       if (!ok) { done(); return; }
-      sub = await Up.addListener('progress', p => {
-        if (p.total) btn.textContent = tr('upd.loading', { p: Math.round(p.loaded * 100 / p.total) });
-      });
-      btn.textContent = tr('upd.loading', { p: 0 });
-      await Up.download();
-      const res = await Up.install();
+      // Скачивание и установку делает браузер и установщик Android
+      await Up.openDownload();
       done();
-      if (res && res.needsPermission) say(tr('upd.perm'));
+      say(tr('upd.browser'));
     } catch (e) {
       done();
       say((e && e.message) || tr('upd.fail'));
-    } finally {
-      if (sub && sub.remove) sub.remove();
     }
   }
 
