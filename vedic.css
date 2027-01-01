@@ -774,3 +774,54 @@ strong { color: var(--v-gold-light); }
 .kalarm-out { margin-top: 4px; color: var(--v-gold-light); font-size: 0.95rem; }
 .kalarm-hint { font-size: 0.8rem; color: var(--v-ink-soft); line-height: 1.3; }
 .kalarm-set { margin-top: 8px; }
+
+/* ---------- Чертоги: малий значок, короткий опис, «⋯» і етапи ---------- */
+.ch-box { cursor: pointer; text-align: left; font-style: normal; }
+.ch-head { display: flex; align-items: center; gap: 8px; }
+.ch-head small { display: block; font-size: 0.8em; opacity: 0.85; }
+.ch-glyph {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: var(--v-gold);
+  stroke-width: 4;
+}
+.ch-glyph .f { fill: var(--v-gold); stroke: none; }
+.ch-lead {
+  font-size: 0.9rem;
+  color: var(--v-ink-soft);
+  line-height: 1.35;
+  margin-top: 2px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ch-box.open .ch-lead { display: block; }
+.ch-more {
+  display: block;
+  margin-left: auto;
+  padding: 0 10px;
+  background: none;
+  border: 0;
+  color: var(--v-gold);
+  font-size: 1.3rem;
+  line-height: 1;
+}
+.ch-stages { display: none; cursor: default; }
+.ch-box.open .ch-stages { display: block; }
+.ch-meta { font-size: 0.8rem; color: var(--v-ochre); margin: 2px 0 4px; }
+.ch-stage { border-top: 1px solid var(--v-line); }
+.ch-stage summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 8px 0;
+  font-size: 0.9rem;
+  color: var(--v-gold-light);
+}
+.ch-stage summary::-webkit-details-marker { display: none; }
+.ch-stage summary .bi { color: var(--v-ochre); margin-right: 8px; }
+.ch-stage summary::after { content: '⋯'; float: right; color: var(--v-gold); }
+.ch-stage[open] summary::after { content: '–'; }
+.ch-stage p { margin: 0 0 10px; font-size: 0.9rem; line-height: 1.45; color: var(--v-ink); }
