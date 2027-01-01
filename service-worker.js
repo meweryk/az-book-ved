@@ -35,6 +35,7 @@ const STATIC_URLS = [
   './kolyadaDar.ru.json',
   './kolyadaDar.html',
   './kolyadaDar.css',
+  './chertog.js',
   './kolyadaDar.js',
   './kolyadaDar.json',
   './clock.js',

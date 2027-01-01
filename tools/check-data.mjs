@@ -107,7 +107,14 @@ const normTr = s => String(s).replace(/\u00ad/g, '').replace(/\s+/g, ' ').trim()
 let ukMap = new Set();
 try {
   ukMap = new Set(Object.keys(JSON.parse(readFileSync(join(root, 'sings.uk.json'), 'utf8'))).map(normTr));
-  JSON.parse(readFileSync(join(root, 'kolyadaDar.ru.json'), 'utf8'));
+  const ruMap = new Set(Object.keys(JSON.parse(readFileSync(join(root, 'kolyadaDar.ru.json'), 'utf8'))).map(normTr));
+  // Описи чертогів: кожен український текст має бути в kolyadaDar.ru.json
+  const kolyada = JSON.parse(readFileSync(join(root, 'kolyadaDar.json'), 'utf8'));
+  for (const c of kolyada.chertogi) {
+    for (const text of [c.description, ...Object.values(c.sections || {})]) {
+      if (!ruMap.has(normTr(text))) warnings.push(`чертог ${c.name}: немає російського перекладу «${text.slice(0, 50)}»`);
+    }
+  }
 } catch (e) {
   errors.push(`файли перекладу не читаються: ${e.message}`);
 }

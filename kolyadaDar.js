@@ -231,7 +231,8 @@ function getChertog(monthIdx, day) {
                 return chertog;
             }
             if (startMonthIdx > endMonthIdx) {
-                if (monthIdx >= startMonthIdx || monthIdx <= endMonthIdx) {
+                // Лише цілі місяці між межами: інакше весь Рамхатъ діставався Діві, а Вепра не було
+                if (monthIdx > startMonthIdx || monthIdx < endMonthIdx) {
                     return chertog;
                 }
             }
@@ -355,11 +356,11 @@ function toSlavic(date) {
     
     // Визначення чертога
     const chertogRaw = getChertog(monthIdx, slavicDay);
-    const chertog = chertogRaw && { ...chertogRaw, name: T(chertogRaw.name), god: T(chertogRaw.god), tree: T(chertogRaw.tree), description: T(chertogRaw.description) };
-    let chertogDescription = "";
-    if (chertog) {
-        chertogDescription = `✦ ${t('kolyada.chertog')} ${chertog.name.toUpperCase()} (${t('kolyada.patron')} ${chertog.god}) ✦\n🌳 ${t('kolyada.tree')}: ${chertog.tree}\n📅 ${t('kolyada.period')}: ${chertog.period_start.month} ${chertog.period_start.day} - ${chertog.period_end.month} ${chertog.period_end.day}\n${chertog.description}`;
-    }
+    const chertog = chertogRaw && {
+        ...chertogRaw, name: T(chertogRaw.name), god: T(chertogRaw.god), tree: T(chertogRaw.tree), description: T(chertogRaw.description),
+        sections: Object.fromEntries(Object.entries(chertogRaw.sections || {}).map(([k, v]) => [k, T(v)]))
+    };
+    const chertogDescription = chertog ? chertogView.box(chertog) : "";
     
     // Визначення Залу
     let hall = null;
@@ -513,7 +514,8 @@ function updateUI() {
     
     for (const [id, value] of Object.entries(elements)) {
         const el = document.getElementById(`kolyada${id.charAt(0).toUpperCase() + id.slice(1)}`);
-        if (el) el.innerHTML = value;
+        // Не перемальовуємо без змін: інакше розкритий опис згортався б щосекунди
+        if (el && el._kv !== value) { el._kv = value; el.innerHTML = value; }
         const elementInfoEl = document.getElementById('kolyadaElementInfo');
         if (elementInfoEl) {
             elementInfoEl.style.textShadow = '1px 1px 0 rgba(0,0,0,0.2)';
@@ -563,10 +565,7 @@ function showConverterResult() {
     if (s.chertog) {
         chertogHtml = `
             <div style="border-top:1px solid #c4a35a; margin:0.4rem 0;"></div>
-            <div><strong>${t('kolyada.chertog')}:</strong> ${s.chertog.name} (${t('kolyada.patron')} ${s.chertog.god})</div>
-            <div><strong>🌳 ${t('kolyada.tree')}:</strong> ${s.chertog.tree}</div>
-            <div><strong>📅 ${t('kolyada.period')}:</strong> ${s.chertog.period_start.month} ${s.chertog.period_start.day} - ${s.chertog.period_end.month} ${s.chertog.period_end.day}</div>
-            <div><em>${s.chertog.description}</em></div>
+            ${chertogView.box(s.chertog)}
         `;
     }
     

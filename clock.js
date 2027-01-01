@@ -407,10 +407,11 @@
       card(t('kolyada.day'), `${s.day} ${esc(s.month)} · ${esc(s.weekday)}`,
         `${s.monthDescription}. ${s.weekdayDescription}`) +
       card(t('kolyada.hour'), `${s.hour} · ${esc(s.hourName)} · ${t('kolyada.part')} ${s.part}`, s.hourDescription) +
-      (s.chertog ? card(t('kolyada.chertog'), `${esc(s.chertog.name)} · ${esc(s.chertog.god)}`,
-        s.chertog.description, `<div class="kc-text"><em>${esc(t('kolyada.tree'))}: ${esc(s.chertog.tree)}</em></div>`) : '') +
+      (s.chertog ? `<div class="kc-card ch-box"><div class="kc-title">${esc(t('kolyada.chertog'))}</div>` +
+        `<div class="kc-main ch-head">${chertogView.glyph(s.chertog.index)}<span>${esc(s.chertog.name)} · ${esc(s.chertog.god)}</span></div>` +
+        `${chertogView.text(s.chertog)}</div>` : '') +
       (s.hall ? card(t('kolyada.hall'), `${s.hall.index} · ${esc(s.hall.name)}`, s.hall.description) : '');
-    info.querySelectorAll('.kc-card').forEach(c => c.addEventListener('click', () => c.classList.toggle('open')));
+    info.querySelectorAll('.kc-card:not(.ch-box)').forEach(c => c.addEventListener('click', () => c.classList.toggle('open')));
   }
 
   function visible() {
