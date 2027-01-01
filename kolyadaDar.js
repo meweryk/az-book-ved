@@ -360,7 +360,6 @@ function toSlavic(date) {
         ...chertogRaw, name: T(chertogRaw.name), god: T(chertogRaw.god), tree: T(chertogRaw.tree), description: T(chertogRaw.description),
         sections: Object.fromEntries(Object.entries(chertogRaw.sections || {}).map(([k, v]) => [k, T(v)]))
     };
-    const chertogDescription = chertog ? chertogView.box(chertog) : "";
     
     // Визначення Залу
     let hall = null;
@@ -444,7 +443,6 @@ function toSlavic(date) {
         elementHex: element.color_hex,
         isSummer: isSummer,
         chertog: chertog,
-        chertogDescription: chertogDescription,
         hall: hall,
         hallDescription: hallDescription,
         dayNumber: dn,
@@ -500,7 +498,7 @@ function updateUI() {
         sWeekday: s.weekday,
         weekdayDesc: s.weekdayDescription,
         monthDesc: s.monthDescription,
-        chertogDesc: s.chertogDescription,
+        chertogDesc: s.chertog ? chertogView.box(s.chertog) : '',
         hallDesc: s.hallDescription,
         sHour: s.hour,
         sPart: s.part.toString().padStart(3, ' '),
